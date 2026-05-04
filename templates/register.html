@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - AI Career Assistant</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+
+<body>
+    <main class="auth-shell auth-shell-register">
+        <section class="auth-card auth-card-wide">
+            <div class="auth-brand-bar">
+                <a href="{{ url_for('home') }}" class="nav-brand">
+                    <i data-lucide="zap" width="18" height="18" class="nav-logo"></i>
+                    AI Career Assistant
+                </a>
+            </div>
+            <div class="auth-content">
+                <div class="auth-copy">
+                    <span class="auth-eyebrow">Get started</span>
+                    <h1 class="auth-title">Create your account</h1>
+                    <p class="auth-subtitle">Tell the assistant about your experience, generate a polished CV, and
+                        tailor it for every role.</p>
+                </div>
+
+                {% if error %}
+                <div class="error-msg">{{ error }}</div>
+                {% endif %}
+
+                <form action="{{ url_for('auth.reg') }}" method="POST" class="auth-form auth-form-grid">
+                    <div class="auth-field auth-field-full">
+                        <label for="username">Username</label>
+                        <input type="text" placeholder="Enter username" name="username" id="username" required>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="name">Full Name</label>
+                        <input type="text" placeholder="Enter full name" name="name" id="name" required>
+                    </div>
+
+                    <div class="auth-field">
+                        <label for="phone">Phone</label>
+                        <input type="text" placeholder="Enter phone number" name="phone" id="phone" required>
+                    </div>
+
+                    <div class="auth-field auth-field-full">
+                        <label for="em">Email</label>
+                        <input type="email" placeholder="you@example.com" name="em" id="em" required>
+                    </div>
+
+                    <div class="auth-field auth-field-full">
+                        <label for="pw">Password</label>
+                        <input type="password" placeholder="Create a password" name="pw" id="pw" required>
+                    </div>
+
+                    <p class="terms-note auth-field-full">By creating an account you agree to our <a
+                            href="{{ url_for('auth.terms_conditions') }}">Terms &amp; Conditions</a> and <a
+                            href="{{ url_for('auth.privacy_policy') }}">Privacy Policy</a>.</p>
+
+                    <button type="submit" class="registerbtn auth-field-full">Create Account</button>
+                </form>
+            </div>
+
+            <div class="auth-footer">
+                <p>Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+            </div>
+        </section>
+    </main>
+    <script>lucide.createIcons();</script>
+</body>
+
+</html>

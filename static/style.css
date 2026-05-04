@@ -1,0 +1,23 @@
+/*
+ * ================================================================
+ *  MASTER STYLESHEET — imports all split CSS modules
+ *  Edit individual files for focused changes:
+ *    base.css       — reset, fonts, auth pages (login/register)
+ *    auth.css       — dedicated auth layout and form styling
+ *    dashboard.css  — dashboard cards & legacy header
+ *    chat.css       — chat page (messages, input bar, topbar)
+ *    landing.css    — public landing page
+ *    sidebar.css    — sidebar shell, nav, recents, footer, layout
+ *    modals.css     — CV preview modal & profile edit modal
+ *    responsive.css — all @media breakpoints (900px/640px/400px)
+ * ================================================================
+ */
+
+@import url('base.css');
+@import url('auth.css');
+@import url('dashboard.css');
+@import url('chat.css');
+@import url('landing.css');
+@import url('sidebar.css');
+@import url('modals.css');
+@import url('responsive.css');

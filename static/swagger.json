@@ -1,0 +1,1002 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "CV Builder API",
+        "version": "1.0.0",
+        "description": "API documentation for the CV Builder Flask application. Use the Authorize button with Basic Auth (username = email, password = account password) to test protected routes."
+    },
+    "servers": [
+        {
+            "url": "/"
+        }
+    ],
+    "tags": [
+        {
+            "name": "Auth"
+        },
+        {
+            "name": "Profile"
+        },
+        {
+            "name": "Chat"
+        },
+        {
+            "name": "CV"
+        },
+        {
+            "name": "ATS"
+        }
+    ],
+    "paths": {
+        "/register": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Render registration page",
+                "responses": {
+                    "200": {
+                        "description": "HTML page"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Register a new account",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "username",
+                                    "em",
+                                    "pw"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "username": {
+                                        "type": "string"
+                                    },
+                                    "em": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "pw": {
+                                        "type": "string",
+                                        "format": "password"
+                                    },
+                                    "phone": {
+                                        "type": "string"
+                                    }
+                                },
+                                "example": {
+                                    "name": "Faizan Ahmed",
+                                    "username": "faizan",
+                                    "em": "faizan@example.com",
+                                    "pw": "StrongPassword123",
+                                    "phone": "+923001234567"
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "302": {
+                        "description": "Redirect to login on success"
+                    },
+                    "200": {
+                        "description": "Registration page with validation errors"
+                    }
+                }
+            }
+        },
+        "/login": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Render login page",
+                "responses": {
+                    "200": {
+                        "description": "HTML page"
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Log in with email/password",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "em",
+                                    "pw"
+                                ],
+                                "properties": {
+                                    "em": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "pw": {
+                                        "type": "string",
+                                        "format": "password"
+                                    }
+                                },
+                                "example": {
+                                    "em": "faizan@example.com",
+                                    "pw": "StrongPassword123"
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "302": {
+                        "description": "Redirect to dashboard on success"
+                    },
+                    "200": {
+                        "description": "Login page with errors"
+                    }
+                }
+            }
+        },
+        "/logout": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Log out current user",
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "basicAuth": []
+                    }
+                ],
+                "responses": {
+                    "302": {
+                        "description": "Redirect to home"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/profile/update": {
+            "post": {
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Update current user profile",
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "basicAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "username",
+                                    "email"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "username": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "phone": {
+                                        "type": "string"
+                                    },
+                                    "address": {
+                                        "type": "string"
+                                    },
+                                    "linkedin": {
+                                        "type": "string"
+                                    },
+                                    "summary": {
+                                        "type": "string"
+                                    }
+                                },
+                                "example": {
+                                    "name": "Faizan Ahmed",
+                                    "username": "faizan",
+                                    "email": "faizan@example.com",
+                                    "phone": "+923001234567",
+                                    "address": "Lahore, Pakistan",
+                                    "linkedin": "https://linkedin.com/in/faizan",
+                                    "summary": "Backend engineer focused on Python and Flask applications."
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Profile updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                },
+                                "example": {
+                                    "success": true
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                },
+                                "example": {
+                                    "error": "Username already taken."
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/dashboard/ats": {
+            "get": {
+                "tags": [
+                    "ATS"
+                ],
+                "summary": "Render ATS analyzer page",
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "basicAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "HTML page"
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/dashboard/ats/analyze": {
+            "post": {
+                "tags": [
+                    "ATS"
+                ],
+                "summary": "Analyze CV against a job description",
+                "description": "Accepts CV text or an uploaded file (PDF, DOCX, TXT) and returns ATS score, matched keywords, missing keywords, and suggestions.",
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "basicAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "job_description"
+                                ],
+                                "properties": {
+                                    "cv_file": {
+                                        "type": "string",
+                                        "format": "binary",
+                                        "description": "Optional CV file. Supported: .pdf, .docx, .txt"
+                                    },
+                                    "cv_text": {
+                                        "type": "string",
+                                        "description": "Optional CV text. Required if cv_file is not provided."
+                                    },
+                                    "job_description": {
+                                        "type": "string"
+                                    }
+                                }
+                            },
+                            "example": {
+                                "cv_text": "Python backend engineer with Flask, SQLAlchemy, and REST API experience.",
+                                "job_description": "Looking for a backend engineer with Flask, Docker, PostgreSQL, and CI/CD skills."
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "ATS analysis completed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AtsAnalysisResponse"
+                                },
+                                "example": {
+                                    "score": 78,
+                                    "matched_keywords": [
+                                        "Python",
+                                        "Flask",
+                                        "REST API",
+                                        "PostgreSQL"
+                                    ],
+                                    "missing_keywords": [
+                                        "Docker",
+                                        "CI/CD"
+                                    ],
+                                    "suggestions": [
+                                        "Add explicit Docker experience in your latest role.",
+                                        "Include one bullet about CI/CD tooling and deployments.",
+                                        "Add measurable outcomes for backend performance improvements."
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Validation/file extraction error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                },
+                                "example": {
+                                    "error": "Please provide a job description."
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    },
+                    "500": {
+                        "description": "Analysis failed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                },
+                                "example": {
+                                    "error": "Analysis failed. Please try again."
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/dashboard/chat/new": {
+            "post": {
+                "tags": [
+                    "Chat"
+                ],
+                "summary": "Create a new conversation",
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "basicAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Conversation created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "conv_id": {
+                                            "type": "string",
+                                            "format": "uuid"
+                                        }
+                                    },
+                                    "example": {
+                                        "conv_id": "6d8bb700-27eb-4e35-a277-41357e14d13a"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/dashboard/chat/send": {
+            "post": {
+                "tags": [
+                    "Chat"
+                ],
+                "summary": "Send a message and get assistant response",
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "basicAuth": []
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "message"
+                                ],
+                                "properties": {
+                                    "message": {
+                                        "type": "string",
+                                        "maxLength": 5000
+                                    },
+                                    "conv_id": {
+                                        "type": "string",
+                                        "format": "uuid"
+                                    }
+                                },
+                                "example": {
+                                    "message": "Create a software engineer CV summary for me.",
+                                    "conv_id": "6d8bb700-27eb-4e35-a277-41357e14d13a"
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Assistant reply",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "reply": {
+                                            "type": "string"
+                                        },
+                                        "conv_id": {
+                                            "type": "string",
+                                            "format": "uuid"
+                                        },
+                                        "is_new_conv": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": [
+                                        "reply",
+                                        "conv_id"
+                                    ],
+                                    "example": {
+                                        "reply": "Great. I drafted a concise summary tailored to software engineering.",
+                                        "conv_id": "6d8bb700-27eb-4e35-a277-41357e14d13a",
+                                        "is_new_conv": false
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                },
+                                "example": {
+                                    "error": "Empty message"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Conversation not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                },
+                                "example": {
+                                    "error": "Conversation not found"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Server error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                },
+                                "example": {
+                                    "error": "Something went wrong. Please try again."
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/dashboard/chat/history": {
+            "get": {
+                "tags": [
+                    "Chat"
+                ],
+                "summary": "Get message history for a conversation",
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "basicAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "conv_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "example": "6d8bb700-27eb-4e35-a277-41357e14d13a",
+                        "description": "Conversation ID; latest conversation is used if omitted"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Conversation history",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/ChatMessage"
+                                    }
+                                },
+                                "example": [
+                                    {
+                                        "role": "user",
+                                        "content": "Draft a CV summary."
+                                    },
+                                    {
+                                        "role": "assistant",
+                                        "content": "Here is a concise professional summary..."
+                                    }
+                                ]
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/dashboard/chat/{conv_id}/rename": {
+            "patch": {
+                "tags": [
+                    "Chat"
+                ],
+                "summary": "Rename a conversation",
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "basicAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "conv_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "example": "6d8bb700-27eb-4e35-a277-41357e14d13a"
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "required": [
+                                    "title"
+                                ],
+                                "properties": {
+                                    "title": {
+                                        "type": "string",
+                                        "maxLength": 100
+                                    }
+                                },
+                                "example": {
+                                    "title": "Backend Engineer CV"
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Conversation renamed",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "title": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "example": {
+                                        "success": true,
+                                        "title": "Backend Engineer CV"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                },
+                                "example": {
+                                    "error": "Title cannot be empty"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Conversation not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                },
+                                "example": {
+                                    "error": "Not found"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/dashboard/chat/{conv_id}/delete": {
+            "delete": {
+                "tags": [
+                    "Chat"
+                ],
+                "summary": "Delete a conversation",
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "basicAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "conv_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "example": "6d8bb700-27eb-4e35-a277-41357e14d13a"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Deleted",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/SuccessResponse"
+                                },
+                                "example": {
+                                    "success": true
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Invalid conversation ID",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                },
+                                "example": {
+                                    "error": "Invalid conversation ID"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Conversation not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                },
+                                "example": {
+                                    "error": "Not found"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/dashboard/chat/has_cv": {
+            "get": {
+                "tags": [
+                    "Chat"
+                ],
+                "summary": "Check whether current user has CV data",
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "basicAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "CV data status",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "has_cv": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": [
+                                        "has_cv"
+                                    ],
+                                    "example": {
+                                        "has_cv": true
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/cv/preview": {
+            "get": {
+                "tags": [
+                    "CV"
+                ],
+                "summary": "Preview generated CV HTML",
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "basicAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "conv_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "example": "6d8bb700-27eb-4e35-a277-41357e14d13a"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Rendered CV HTML",
+                        "content": {
+                            "text/html": {
+                                "schema": {
+                                    "type": "string"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        },
+        "/cv/download": {
+            "get": {
+                "tags": [
+                    "CV"
+                ],
+                "summary": "Download generated CV as PDF",
+                "security": [
+                    {
+                        "cookieAuth": []
+                    },
+                    {
+                        "basicAuth": []
+                    }
+                ],
+                "parameters": [
+                    {
+                        "name": "conv_id",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        },
+                        "example": "6d8bb700-27eb-4e35-a277-41357e14d13a"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "PDF binary response",
+                        "content": {
+                            "application/pdf": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthorized"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "basicAuth": {
+                "type": "http",
+                "scheme": "basic",
+                "description": "Use your account email as username and your account password."
+            },
+            "cookieAuth": {
+                "type": "apiKey",
+                "in": "cookie",
+                "name": "session"
+            }
+        },
+        "schemas": {
+            "ErrorResponse": {
+                "type": "object",
+                "properties": {
+                    "error": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "error"
+                ]
+            },
+            "SuccessResponse": {
+                "type": "object",
+                "properties": {
+                    "success": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "success"
+                ]
+            },
+            "ChatMessage": {
+                "type": "object",
+                "properties": {
+                    "role": {
+                        "type": "string",
+                        "example": "user"
+                    },
+                    "content": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "role",
+                    "content"
+                ]
+            },
+            "AtsAnalysisResponse": {
+                "type": "object",
+                "properties": {
+                    "score": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                    },
+                    "matched_keywords": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "missing_keywords": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "suggestions": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "score",
+                    "matched_keywords",
+                    "missing_keywords",
+                    "suggestions"
+                ]
+            }
+        }
+    }
+}

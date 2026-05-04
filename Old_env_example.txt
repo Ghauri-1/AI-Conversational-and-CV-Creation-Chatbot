@@ -1,0 +1,9 @@
+FLASK_APP=run.py
+SECRET_KEY=your-secret-key-here
+SQLALCHEMY_DATABASE_URI=postgresql://user:password@localhost/cvdb
+
+NVIDIA_API_KEY=your-nvidia-api-key-here
+NVIDIA_MODEL=qwen/qwen3-next-80b-a3b-instruct
+
+GOOGLE_CLIENT_ID=your-google-client-id.apps.googleusercontent.com
+GOOGLE_CLIENT_SECRET=your-google-client-secret

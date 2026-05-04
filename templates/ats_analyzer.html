@@ -1,0 +1,677 @@
+{% extends '_app_base.html' %}
+
+{% block title %}ATS Analyzer – AI Career Assistant{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='ats_analyzer.css') }}">
+{% endblock %}
+
+{% block page_content %}
+<div class="dash-content-col">
+    <header class="dash-mobile-header">
+        <button class="hamburger-btn" onclick="openMobileSidebar()" title="Menu">
+            <i data-lucide="menu" width="20" height="20"></i>
+        </button>
+        <span class="dash-mobile-title">ATS Analyzer</span>
+    </header>
+
+    <main class="dash-main ats-wrap">
+        <header class="ats-head">
+            <div>
+                <h1>ATS Analyzer</h1>
+                <p>Choose a CV source, add a job description, and get an AI-powered compatibility score, keyword
+                    analysis, and tailored suggestions.</p>
+            </div>
+        </header>
+
+        <section class="ats-grid">
+
+            <!-- Input card -->
+            <article class="ats-card">
+                <h2>Input</h2>
+
+                <div class="ats-mode-tabs" id="ats-mode-tabs" style="--ats-mode-count: 3;">
+                    <div class="ats-mode-indicator" id="ats-mode-indicator"></div>
+                    <button class="ats-mode-tab active" id="btn-upload" type="button" onclick="switchMode('upload')">
+                        <i data-lucide="upload" width="14" height="14"></i>
+                        <span>Upload File</span>
+                    </button>
+                    <button class="ats-mode-tab" id="btn-paste" type="button" onclick="switchMode('paste')">
+                        <i data-lucide="clipboard-list" width="14" height="14"></i>
+                        <span>Paste CV Text</span>
+                    </button>
+                    <button class="ats-mode-tab" id="btn-existing" type="button" onclick="switchMode('existing')">
+                        <i data-lucide="messages-square" width="14" height="14"></i>
+                        <span>Existing CV</span>
+                    </button>
+                </div>
+
+                <div id="mode-upload">
+                    <div class="ats-label">CV File <span class="ats-label-hint">(PDF, DOCX, or TXT)</span></div>
+                    <div class="ats-zone" id="drop-zone">
+                        <input type="file" id="cv-file-input" accept=".pdf,.docx,.txt" style="display:none">
+                        <div class="ats-zone-inner" id="zone-content">
+                            <i data-lucide="upload-cloud" width="30" height="30"></i>
+                            <span>Drop file here or <strong>click to browse</strong></span>
+                            <span class="ats-zone-hint">PDF · DOCX · TXT</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="mode-paste" style="display:none">
+                    <div class="ats-label">Your CV Text</div>
+                    <textarea class="ats-input" id="cv-text-input"
+                        placeholder="Paste your full CV text here..."></textarea>
+                </div>
+
+                <div id="mode-existing" style="display:none">
+                    <div class="ats-label">Select Chat CV <span class="ats-label-hint">Choose a saved chat CV as the
+                            analysis source</span></div>
+                    <div class="ats-existing-status" id="ats-existing-status" style="display:none"></div>
+                    <div class="ats-chat-list" id="ats-chat-list">
+                        <div class="ats-chat-empty">Open this tab to load your saved chat CVs.</div>
+                    </div>
+
+                    <div class="ats-selected-preview is-empty" id="ats-selected-preview">
+                        <div class="ats-selected-preview-title-row">
+                            <span class="ats-selected-preview-eyebrow">Selected CV</span>
+                            <span class="ats-selected-preview-name" id="ats-preview-name"></span>
+                        </div>
+                        <div class="ats-selected-preview-title" id="ats-preview-title">Select a saved chat CV</div>
+                        <p class="ats-selected-preview-summary" id="ats-preview-summary">Choose one of your saved
+                            CV-backed chats to review its content summary here.</p>
+                        <div class="ats-selected-preview-tags" id="ats-preview-tags"></div>
+                    </div>
+                </div>
+
+                <div class="ats-label" style="margin-top:14px;">Job Description</div>
+                <textarea class="ats-input" id="jd-input" placeholder="Paste the job description here..."></textarea>
+
+                <div class="ats-actions">
+                    <span class="ats-hint" id="ats-hint-msg">Upload your CV and add a job description to begin.</span>
+                    <button class="ats-btn" id="analyze-btn" type="button" onclick="runAnalysis()">
+                        <i data-lucide="scan-search" width="15" height="15"></i>
+                        Analyze CV
+                    </button>
+                </div>
+            </article>
+
+            <!-- Output card -->
+            <article class="ats-card" id="output-card">
+                <h2>Results</h2>
+
+                <div id="output-idle" class="ats-state-box">
+                    <i data-lucide="scan-search" width="42" height="42"></i>
+                    <p>Your results will appear here after analysis.</p>
+                </div>
+
+                <div id="output-loading" class="ats-state-box" style="display:none">
+                    <div class="ats-spinner"></div>
+                    <p>Analysing your CV...</p>
+                </div>
+
+                <div id="output-error" class="ats-state-box ats-state-error" style="display:none">
+                    <i data-lucide="triangle-alert" width="38" height="38"></i>
+                    <p id="error-msg">Something went wrong.</p>
+                </div>
+
+                <div id="output-results" style="display:none">
+                    <div class="ats-score-row">
+                        <div class="ats-score">
+                            <span class="ats-score-num" id="result-score">0</span>
+                            <span class="ats-score-max">/ 100</span>
+                        </div>
+                        <span class="ats-score-label" id="result-label"></span>
+                    </div>
+                    <div class="ats-meter">
+                        <div class="ats-meter-fill" id="result-meter"></div>
+                    </div>
+
+                    <div id="matched-section" style="margin-bottom:14px">
+                        <div class="ats-label">
+                            <i data-lucide="circle-check" width="13" height="13"></i> Matched Keywords
+                        </div>
+                        <ul class="ats-list" id="matched-list"></ul>
+                    </div>
+
+                    <div id="missing-section" style="margin-bottom:14px">
+                        <div class="ats-label">
+                            <i data-lucide="circle-x" width="13" height="13"></i> Missing Keywords
+                        </div>
+                        <ul class="ats-list" id="missing-list"></ul>
+                    </div>
+
+                    <div id="suggestions-section">
+                        <div class="ats-label">
+                            <i data-lucide="lightbulb" width="13" height="13"></i> Suggestions
+                        </div>
+                        <ul class="ats-list" id="suggestions-list"></ul>
+                    </div>
+                </div>
+
+            </article>
+        </section>
+    </main>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+    window.currentConvId = "{{ latest_conv_id or '' }}";
+    if (!window.currentConvId) window.currentConvId = null;
+    var ATS_SAVED_CV_CACHE_KEY = 'ats:saved-cvs:v1';
+    var ATS_SAVED_CV_INVALIDATION_KEY = 'ats:saved-cvs:version';
+    var ATS_SAVED_CV_CACHE_TTL_MS = 5 * 60 * 1000;
+    var existingCvPreviewMap = {};
+    var atsMode = 'upload';
+    var selectedExistingCvId = null;
+    var savedCvState = {
+        loaded: false,
+        loading: false,
+        stale: false,
+        hasOptions: null,
+        items: [],
+        loadPromise: null,
+        error: '',
+        statusMessage: ''
+    };
+
+    function getAvailableModes() {
+        return savedCvState.hasOptions === false ? ['upload', 'paste'] : ['upload', 'paste', 'existing'];
+    }
+
+    function getSavedCvInvalidationVersion() {
+        try {
+            return localStorage.getItem(ATS_SAVED_CV_INVALIDATION_KEY) || '0';
+        } catch (err) {
+            return '0';
+        }
+    }
+
+    function resetSavedCvState() {
+        existingCvPreviewMap = {};
+        selectedExistingCvId = null;
+        savedCvState.loaded = false;
+        savedCvState.loading = false;
+        savedCvState.stale = false;
+        savedCvState.hasOptions = null;
+        savedCvState.items = [];
+        savedCvState.loadPromise = null;
+        savedCvState.error = '';
+        savedCvState.statusMessage = '';
+    }
+
+    function setExistingStatus(message, tone) {
+        var statusEl = document.getElementById('ats-existing-status');
+        if (!statusEl) return;
+        if (!message) {
+            statusEl.style.display = 'none';
+            statusEl.className = 'ats-existing-status';
+            statusEl.textContent = '';
+            return;
+        }
+        statusEl.style.display = '';
+        statusEl.className = 'ats-existing-status ats-existing-status--' + (tone || 'info');
+        statusEl.textContent = message;
+    }
+
+    function getSavedCvSkeletonMarkup(count) {
+        var rows = [];
+        for (var index = 0; index < count; index++) {
+            rows.push('' +
+                '<div class="ats-chat-skeleton">' +
+                '  <div class="ats-chat-skeleton-main">' +
+                '    <span class="ats-chat-skeleton-line ats-chat-skeleton-line--title"></span>' +
+                '    <span class="ats-chat-skeleton-line ats-chat-skeleton-line--meta"></span>' +
+                '  </div>' +
+                '  <span class="ats-chat-skeleton-circle"></span>' +
+                '</div>');
+        }
+        return rows.join('');
+    }
+
+    function readSavedCvCache() {
+        try {
+            var raw = sessionStorage.getItem(ATS_SAVED_CV_CACHE_KEY);
+            if (!raw) return null;
+            var parsed = JSON.parse(raw);
+            if (!parsed || !parsed.cached_at || !parsed.payload) return null;
+            if ((parsed.version || '0') !== getSavedCvInvalidationVersion()) {
+                sessionStorage.removeItem(ATS_SAVED_CV_CACHE_KEY);
+                return null;
+            }
+            if ((Date.now() - parsed.cached_at) > ATS_SAVED_CV_CACHE_TTL_MS) {
+                sessionStorage.removeItem(ATS_SAVED_CV_CACHE_KEY);
+                return null;
+            }
+            return parsed.payload;
+        } catch (err) {
+            sessionStorage.removeItem(ATS_SAVED_CV_CACHE_KEY);
+            return null;
+        }
+    }
+
+    function writeSavedCvCache(payload) {
+        try {
+            sessionStorage.setItem(ATS_SAVED_CV_CACHE_KEY, JSON.stringify({
+                cached_at: Date.now(),
+                version: getSavedCvInvalidationVersion(),
+                payload: payload
+            }));
+        } catch (err) {
+            // Ignore storage failures and continue without cache.
+        }
+    }
+
+    function syncExistingTabVisibility() {
+        var tabs = document.getElementById('ats-mode-tabs');
+        var existingBtn = document.getElementById('btn-existing');
+        var hasExistingTab = savedCvState.hasOptions !== false;
+
+        if (existingBtn) {
+            existingBtn.style.display = hasExistingTab ? '' : 'none';
+        }
+        if (tabs) {
+            tabs.style.setProperty('--ats-mode-count', hasExistingTab ? '3' : '2');
+        }
+    }
+
+    function applySavedCvPayload(payload) {
+        var items = Array.isArray(payload && payload.items) ? payload.items : [];
+        var previewMap = payload && payload.preview_map ? payload.preview_map : {};
+        var nextSelectedId = selectedExistingCvId;
+
+        savedCvState.loaded = true;
+        savedCvState.loading = false;
+        savedCvState.stale = false;
+        savedCvState.error = '';
+        savedCvState.statusMessage = '';
+        savedCvState.items = items;
+        savedCvState.hasOptions = Boolean(payload && payload.has_saved_cvs && items.length);
+        existingCvPreviewMap = previewMap;
+
+        if (!nextSelectedId || !previewMap[nextSelectedId]) {
+            nextSelectedId = payload && payload.default_conv_id ? payload.default_conv_id : null;
+        }
+        selectedExistingCvId = nextSelectedId && previewMap[nextSelectedId] ? nextSelectedId : null;
+
+        syncExistingTabVisibility();
+        renderSavedCvList();
+        renderSelectedCvPreview();
+    }
+
+    function renderSavedCvList() {
+        var list = document.getElementById('ats-chat-list');
+        if (!list) return;
+
+        if (savedCvState.loading && !savedCvState.loaded) {
+            setExistingStatus(savedCvState.statusMessage || 'Loading saved chat CVs...', 'loading');
+            list.innerHTML = getSavedCvSkeletonMarkup(4);
+            return;
+        }
+
+        if (savedCvState.loading && savedCvState.loaded) {
+            setExistingStatus(savedCvState.statusMessage || 'Refreshing saved chat CVs...', 'loading');
+        } else if (savedCvState.error) {
+            setExistingStatus(savedCvState.error, 'error');
+        } else {
+            setExistingStatus('', 'info');
+        }
+
+        if (savedCvState.error) {
+            list.innerHTML = '<div class="ats-chat-empty">' + escHtml(savedCvState.error) + '</div>';
+            return;
+        }
+
+        if (!savedCvState.items.length) {
+            list.innerHTML = '<div class="ats-chat-empty">No saved chat CVs are available yet. Generate or update a CV in chat first.</div>';
+            return;
+        }
+
+        list.innerHTML = savedCvState.items.map(function (item) {
+            var isActive = selectedExistingCvId === item.id;
+            return '' +
+                '<button class="ats-chat-option' + (isActive ? ' active' : '') + '" type="button" data-conv-id="' + escHtml(item.id) + '">' +
+                '  <span class="ats-chat-option-main">' +
+                '    <span class="ats-chat-option-title">' + escHtml(item.title || 'Untitled chat') + '</span>' +
+                '    <span class="ats-chat-option-meta">' + escHtml(item.updated_label || 'Updated recently') + '</span>' +
+                '  </span>' +
+                '  <span class="ats-chat-option-check">' +
+                '    <i data-lucide="check" width="14" height="14"></i>' +
+                '  </span>' +
+                '</button>';
+        }).join('');
+
+        list.querySelectorAll('.ats-chat-option').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                selectExistingCv(btn.getAttribute('data-conv-id'), btn);
+            });
+        });
+        lucide.createIcons();
+    }
+
+    function invalidateSavedCvCacheState(preserveVisibleContent) {
+        try {
+            sessionStorage.removeItem(ATS_SAVED_CV_CACHE_KEY);
+        } catch (err) { }
+
+        if (preserveVisibleContent && savedCvState.items.length) {
+            savedCvState.loading = false;
+            savedCvState.stale = true;
+            savedCvState.error = '';
+            savedCvState.statusMessage = 'Refreshing saved chat CVs...';
+            renderSavedCvList();
+            renderSelectedCvPreview();
+            return;
+        }
+
+        resetSavedCvState();
+        syncExistingTabVisibility();
+        renderSavedCvList();
+        renderSelectedCvPreview();
+    }
+
+    async function ensureSavedCvOptionsLoaded(forceRefresh) {
+        if (savedCvState.loaded && !savedCvState.stale && !forceRefresh) return savedCvState;
+        if (savedCvState.loadPromise) return savedCvState.loadPromise;
+
+        if (!forceRefresh && !savedCvState.stale) {
+            var cachedPayload = readSavedCvCache();
+            if (cachedPayload) {
+                applySavedCvPayload(cachedPayload);
+                return savedCvState;
+            }
+        }
+
+        savedCvState.loading = true;
+        savedCvState.error = '';
+        savedCvState.statusMessage = savedCvState.loaded
+            ? 'Refreshing saved chat CVs...'
+            : 'Loading saved chat CVs...';
+        renderSavedCvList();
+        renderSelectedCvPreview();
+
+        savedCvState.loadPromise = fetch('/dashboard/ats/saved-cvs', {
+            method: 'GET',
+            credentials: 'same-origin'
+        }).then(async function (res) {
+            var data = await res.json();
+            if (!res.ok || data.error) {
+                throw new Error(data.error || 'Could not load saved chat CVs.');
+            }
+            writeSavedCvCache(data);
+            applySavedCvPayload(data);
+            return savedCvState;
+        }).catch(function (err) {
+            savedCvState.loading = false;
+            savedCvState.stale = false;
+            savedCvState.error = err && err.message ? err.message : 'Could not load saved chat CVs.';
+            savedCvState.statusMessage = '';
+            renderSavedCvList();
+            renderSelectedCvPreview();
+            showHint(savedCvState.error, true);
+            return savedCvState;
+        }).finally(function () {
+            savedCvState.loadPromise = null;
+        });
+
+        return savedCvState.loadPromise;
+    }
+
+    // Mode toggle
+    function switchMode(mode) {
+        if (mode === 'existing' && savedCvState.hasOptions === false) {
+            mode = 'upload';
+        }
+
+        atsMode = mode;
+        var modes = ['upload', 'paste', 'existing'];
+        modes.forEach(function (name) {
+            document.getElementById('mode-' + name).style.display = name === mode ? '' : 'none';
+            if (document.getElementById('btn-' + name)) {
+                document.getElementById('btn-' + name).classList.toggle('active', name === mode);
+            }
+        });
+
+        var activeBtn = document.getElementById('btn-' + mode);
+        var indicator = document.getElementById('ats-mode-indicator');
+        if (activeBtn && indicator) {
+            indicator.style.width = activeBtn.offsetWidth + 'px';
+            indicator.style.transform = 'translateX(' + activeBtn.offsetLeft + 'px)';
+        }
+
+        if (mode === 'existing') {
+            ensureSavedCvOptionsLoaded().then(function () {
+                if (savedCvState.hasOptions === false) {
+                    showHint('No saved chat CVs are available yet. Generate or update a CV in chat first.', true);
+                    return;
+                }
+                if (!selectedExistingCvId) {
+                    showHint('Select one of your chat CVs and add a job description to begin.');
+                }
+                renderSelectedCvPreview();
+            });
+            if (!savedCvState.loaded) {
+                showHint('Loading your saved chat CVs...');
+            }
+        }
+
+        renderSelectedCvPreview();
+    }
+
+    function selectExistingCv(convId, el) {
+        selectedExistingCvId = convId;
+        document.querySelectorAll('.ats-chat-option').forEach(function (btn) {
+            btn.classList.toggle('active', btn === el);
+        });
+        renderSelectedCvPreview();
+        showHint('Chat CV selected. Add a job description and click Analyze.');
+    }
+
+    function renderSelectedCvPreview() {
+        var preview = selectedExistingCvId ? existingCvPreviewMap[selectedExistingCvId] : null;
+        var root = document.getElementById('ats-selected-preview');
+        var nameEl = document.getElementById('ats-preview-name');
+        var titleEl = document.getElementById('ats-preview-title');
+        var summaryEl = document.getElementById('ats-preview-summary');
+        var tagsEl = document.getElementById('ats-preview-tags');
+
+        if (!root || !nameEl || !titleEl || !summaryEl || !tagsEl) return;
+
+        if (savedCvState.loading && !savedCvState.loaded) {
+            root.classList.add('is-empty');
+            nameEl.textContent = '';
+            titleEl.textContent = 'Loading saved chat CVs';
+            summaryEl.textContent = 'Fetching your saved CV-backed chats for this tab.';
+            tagsEl.innerHTML = '';
+            return;
+        }
+
+        if (savedCvState.loading && savedCvState.loaded) {
+            root.classList.remove('is-empty');
+            summaryEl.textContent = 'Refreshing saved chat CV details...';
+        }
+
+        if (!preview) {
+            root.classList.add('is-empty');
+            nameEl.textContent = '';
+            titleEl.textContent = 'Select a saved chat CV';
+            summaryEl.textContent = 'Choose one of your saved CV-backed chats to review its content summary here.';
+            tagsEl.innerHTML = '';
+            return;
+        }
+
+        root.classList.remove('is-empty');
+        nameEl.textContent = preview.full_name || '';
+        titleEl.textContent = preview.title || 'Untitled chat';
+        summaryEl.textContent = (preview.updated_label ? preview.updated_label + ' · ' : '') + (preview.summary || 'Saved CV content available for ATS analysis.');
+        tagsEl.innerHTML = (preview.sections || []).map(function (section) {
+            return '<span class="ats-selected-preview-tag">' + escHtml(section) + '</span>';
+        }).join('');
+    }
+
+    // File input / drag & drop
+    var dropZone = document.getElementById('drop-zone');
+    var fileInput = document.getElementById('cv-file-input');
+
+    dropZone.addEventListener('click', function () { fileInput.click(); });
+    dropZone.addEventListener('dragover', function (e) { e.preventDefault(); dropZone.classList.add('drag'); });
+    dropZone.addEventListener('dragleave', function () { dropZone.classList.remove('drag'); });
+    dropZone.addEventListener('drop', function (e) {
+        e.preventDefault();
+        dropZone.classList.remove('drag');
+        if (e.dataTransfer.files[0]) setFile(e.dataTransfer.files[0]);
+    });
+    fileInput.addEventListener('change', function () {
+        if (fileInput.files[0]) setFile(fileInput.files[0]);
+    });
+
+    function setFile(file) {
+        var ext = file.name.split('.').pop().toLowerCase();
+        if (['pdf', 'docx', 'txt'].indexOf(ext) === -1) {
+            showHint('Only PDF, DOCX, or TXT files are supported.', true);
+            return;
+        }
+        document.getElementById('zone-content').innerHTML =
+            '<i data-lucide="file-check" width="30" height="30" style="color:#2f7de9"></i>' +
+            '<strong>' + escHtml(file.name) + '</strong>' +
+            '<span class="ats-zone-hint">Click to change</span>';
+        lucide.createIcons();
+        showHint('File ready. Add a job description and click Analyze.');
+    }
+
+    // State helpers
+    function showState(state) {
+        ['output-idle', 'output-loading', 'output-results', 'output-error'].forEach(function (id) {
+            document.getElementById(id).style.display = id === state ? '' : 'none';
+        });
+    }
+
+    function showHint(msg, isError) {
+        var el = document.getElementById('ats-hint-msg');
+        el.textContent = msg;
+        el.style.color = isError ? '#c0392b' : '';
+    }
+
+    function escHtml(str) {
+        var d = document.createElement('div');
+        d.appendChild(document.createTextNode(str));
+        return d.innerHTML;
+    }
+
+    // Main analysis
+    async function runAnalysis() {
+        var jd = document.getElementById('jd-input').value.trim();
+        if (!jd) { showHint('Please enter a job description.', true); return; }
+
+        var formData = new FormData();
+
+        if (atsMode === 'upload') {
+            if (!fileInput.files[0]) { showHint('Please upload your CV file.', true); return; }
+            formData.append('cv_file', fileInput.files[0]);
+        } else if (atsMode === 'paste') {
+            var txt = document.getElementById('cv-text-input').value.trim();
+            if (!txt) { showHint('Please paste your CV text.', true); return; }
+            formData.append('cv_text', txt);
+        } else {
+            if (!selectedExistingCvId) { showHint('Please select an existing chat CV.', true); return; }
+            formData.append('cv_source_conv_id', selectedExistingCvId);
+        }
+        formData.append('job_description', jd);
+
+        var btn = document.getElementById('analyze-btn');
+        btn.disabled = true;
+        btn.innerHTML = '<i data-lucide="loader-circle" width="15" height="15" class="spin"></i> Analysing...';
+        lucide.createIcons();
+        showState('output-loading');
+        showHint('Analysing your CV against the job description...');
+
+        try {
+            var res = await fetch('/dashboard/ats/analyze', {
+                method: 'POST', body: formData, credentials: 'same-origin'
+            });
+            var data = await res.json();
+
+            if (!res.ok || data.error) {
+                document.getElementById('error-msg').textContent = data.error || 'Analysis failed. Please try again.';
+                showState('output-error');
+                showHint(data.error || 'Analysis failed.', true);
+            } else {
+                renderResults(data);
+                showState('output-results');
+                showHint('Analysis complete.');
+            }
+        } catch (err) {
+            document.getElementById('error-msg').textContent = 'Network error. Please check your connection and try again.';
+            showState('output-error');
+            showHint('Network error.', true);
+        } finally {
+            btn.disabled = false;
+            btn.innerHTML = '<i data-lucide="scan-search" width="15" height="15"></i> Analyze CV';
+            lucide.createIcons();
+        }
+    }
+
+    // Render results
+    function renderResults(data) {
+        var score = data.score != null ? data.score : 0;
+
+        var color, label;
+        if (score >= 85) { color = '#1d7448'; label = 'Excellent'; }
+        else if (score >= 70) { color = '#2f7de9'; label = 'Good'; }
+        else if (score >= 50) { color = '#d97706'; label = 'Fair'; }
+        else { color = '#c0392b'; label = 'Poor'; }
+
+        document.getElementById('result-score').textContent = score;
+        document.getElementById('result-score').style.color = color;
+        document.getElementById('result-label').textContent = label;
+        document.getElementById('result-label').style.color = color;
+
+        var meter = document.getElementById('result-meter');
+        meter.style.width = score + '%';
+        meter.style.background = score >= 70
+            ? 'linear-gradient(90deg,#2f7de9,#5cd6a1)'
+            : score >= 50
+                ? 'linear-gradient(90deg,#f59e0b,#fbbf24)'
+                : 'linear-gradient(90deg,#e05757,#f87171)';
+
+        function fillList(sectionId, listId, items, cssClass) {
+            var section = document.getElementById(sectionId);
+            var ul = document.getElementById(listId);
+            ul.innerHTML = '';
+            if (items && items.length) {
+                items.forEach(function (item) {
+                    var li = document.createElement('li');
+                    li.className = cssClass;
+                    li.textContent = item;
+                    ul.appendChild(li);
+                });
+                section.style.display = '';
+            } else {
+                section.style.display = 'none';
+            }
+        }
+
+        fillList('matched-section', 'matched-list', data.matched_keywords, 'ats-good');
+        fillList('missing-section', 'missing-list', data.missing_keywords, 'ats-miss');
+        fillList('suggestions-section', 'suggestions-list', data.suggestions, 'ats-warn');
+    }
+
+    window.addEventListener('resize', function () {
+        switchMode(atsMode);
+    });
+
+    window.addEventListener('storage', function (event) {
+        if (event.key !== ATS_SAVED_CV_INVALIDATION_KEY) return;
+        var preserveVisibleContent = atsMode === 'existing' && savedCvState.items.length > 0;
+        invalidateSavedCvCacheState(preserveVisibleContent);
+        if (atsMode === 'existing') {
+            ensureSavedCvOptionsLoaded(true);
+        }
+    });
+
+    syncExistingTabVisibility();
+    renderSelectedCvPreview();
+    switchMode('upload');
+</script>
+{% endblock %}

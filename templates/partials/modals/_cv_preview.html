@@ -1,0 +1,368 @@
+<!-- CV Preview Modal -->
+{% set _cv_owner = (current_user.name or current_user.username) %}
+<div class="cv-modal-overlay" id="cvModal" onclick="closeCV()">
+    <div class="cv-modal" onclick="event.stopPropagation()" role="dialog" aria-modal="true">
+        <div class="cv-modal-header">
+            <div class="cv-modal-title">
+                <i data-lucide="file-text" width="18" height="18"></i>
+                <span id="cvModalTitleText" data-default-cv-owner="{{ _cv_owner }}">{{ _cv_owner }}'s CV</span>
+            </div>
+            <div class="cv-modal-actions">
+                <span class="cv-quality-label">Render</span>
+                <div class="cv-quality-switch" role="group" aria-label="PDF quality mode">
+                    <button id="cv-mode-fast" type="button" class="cv-quality-btn" data-cv-mode-btn="fast"
+                        onclick="setCVPerfMode('fast')"
+                        title="Fast mode: quicker rendering using local fallback fonts.">
+                        <i data-lucide="zap" width="12" height="12"></i>
+                        Fast
+                    </button>
+                    <button id="cv-mode-high" type="button" class="cv-quality-btn" data-cv-mode-btn="high"
+                        onclick="setCVPerfMode('high')" title="High mode: best typography quality, may render slower.">
+                        <i data-lucide="sparkles" width="12" height="12"></i>
+                        High
+                    </button>
+                </div>
+                <button id="cv-download-btn" class="cv-download-btn" data-cv-download-btn onclick="downloadCV()"
+                    title="Download PDF">
+                    <i data-lucide="download" width="15" height="15"></i><span class="cv-download-btn-label"> Download
+                        PDF</span>
+                </button>
+                <button class="cv-close-btn" onclick="closeCV()" title="Close">
+                    <i data-lucide="x" width="15" height="15"></i>
+                </button>
+            </div>
+        </div>
+        <div class="cv-modal-body">
+            <div id="cvFrameLoader" class="cv-frame-loader" role="status" aria-live="polite"
+                aria-label="Loading latest CV preview">
+                <i data-lucide="loader-circle" width="20" height="20" class="spin"></i>
+                <span>Loading latest CV preview...</span>
+            </div>
+            <iframe id="cvFrame" src="" title="{{ _cv_owner }}'s CV" onload="handleCVFrameLoad(this)"
+                onerror="hideCVLoading(false)"></iframe>
+        </div>
+    </div>
+</div>
+
+<div id="cvDownloadStatus" class="cv-download-status" role="status" aria-live="polite">
+    <div class="cv-download-status-main">
+        <span id="cvDownloadStatusIcon" class="cv-download-status-icon" aria-hidden="true"></span>
+        <div class="cv-download-status-content">
+            <div id="cvDownloadStatusText" class="cv-download-status-text"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const CV_DESIGN_WIDTH = 794;
+    const CV_PERF_STORAGE_KEY = 'cv.perf.mode';
+    let cvDownloadStatusTimer = null;
+    let cvDownloadPhaseTimers = [];
+
+    function getCVStatusIconSvg(state, indeterminate = false) {
+        if (state === 'success') {
+            return `
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="m8.7 12.3 2.2 2.2 4.4-4.8"></path>
+                </svg>
+            `;
+        }
+        if (state === 'error') {
+            return `
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 8.5v4.6"></path>
+                    <path d="M12 16h.01"></path>
+                </svg>
+            `;
+        }
+        if (indeterminate) {
+            return `
+                <svg class="cv-status-spin" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+                </svg>
+            `;
+        }
+        return `
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3v9"></path>
+                <path d="m8 8 4 4 4-4"></path>
+                <path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path>
+            </svg>
+        `;
+    }
+
+    function showCVDownloadStatus(message, state = 'pending', autoHideMs = 0, indeterminate = false) {
+        const el = document.getElementById('cvDownloadStatus');
+        const textEl = document.getElementById('cvDownloadStatusText');
+        const iconEl = document.getElementById('cvDownloadStatusIcon');
+        if (!el) return;
+
+        if (cvDownloadStatusTimer) {
+            clearTimeout(cvDownloadStatusTimer);
+            cvDownloadStatusTimer = null;
+        }
+
+        el.classList.remove('pending', 'success', 'error', 'indeterminate');
+        el.classList.add(state, 'visible');
+        if (state === 'pending' && indeterminate) {
+            el.classList.add('indeterminate');
+        }
+        if (iconEl) iconEl.innerHTML = getCVStatusIconSvg(state, indeterminate);
+        if (textEl) textEl.textContent = message;
+
+        if (autoHideMs > 0) {
+            cvDownloadStatusTimer = setTimeout(() => {
+                hideCVDownloadStatus();
+            }, autoHideMs);
+        }
+    }
+
+    function hideCVDownloadStatus() {
+        const el = document.getElementById('cvDownloadStatus');
+        if (!el) return;
+        el.classList.remove('visible');
+    }
+
+    function stopCVDownloadPhases() {
+        cvDownloadPhaseTimers.forEach(id => clearTimeout(id));
+        cvDownloadPhaseTimers = [];
+    }
+
+    function startCVDownloadPhases() {
+        stopCVDownloadPhases();
+        const phases = [
+            { delay: 0, message: 'Phase 1/4: Preparing request...' },
+            { delay: 900, message: 'Phase 2/4: Building CV document...' },
+            { delay: 2400, message: 'Phase 3/4: Rendering PDF layout...' },
+            { delay: 4300, message: 'Phase 4/4: Finalizing PDF file...' },
+        ];
+
+        phases.forEach(phase => {
+            const timerId = setTimeout(() => {
+                showCVDownloadStatus(phase.message, 'pending', 0, true);
+            }, phase.delay);
+            cvDownloadPhaseTimers.push(timerId);
+        });
+    }
+
+    function getFilenameFromContentDisposition(headerValue) {
+        const value = String(headerValue || '').trim();
+        if (!value) return '';
+
+        const utf8Match = value.match(/filename\*=UTF-8''([^;]+)/i);
+        if (utf8Match && utf8Match[1]) {
+            try {
+                return decodeURIComponent(utf8Match[1]).trim();
+            } catch {
+                return utf8Match[1].trim();
+            }
+        }
+
+        const plainMatch = value.match(/filename="?([^";]+)"?/i);
+        return plainMatch && plainMatch[1] ? plainMatch[1].trim() : '';
+    }
+
+    async function fetchBlobWithProgress(url, onProgress) {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error('Download request failed');
+
+        const filename = getFilenameFromContentDisposition(res.headers.get('Content-Disposition'));
+
+        const contentLength = Number(res.headers.get('Content-Length') || 0);
+        const hasTotal = Number.isFinite(contentLength) && contentLength > 0;
+
+        if (!res.body || typeof res.body.getReader !== 'function') {
+            const blob = await res.blob();
+            onProgress(blob.size, hasTotal ? contentLength : blob.size, hasTotal);
+            return { blob, filename };
+        }
+
+        const reader = res.body.getReader();
+        const chunks = [];
+        let received = 0;
+
+        onProgress(0, contentLength, hasTotal);
+
+        while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            chunks.push(value);
+            received += value.byteLength;
+            onProgress(received, contentLength, hasTotal);
+        }
+
+        return {
+            blob: new Blob(chunks, {
+                type: res.headers.get('Content-Type') || 'application/pdf',
+            }),
+            filename,
+        };
+    }
+
+    function getCVPerfMode() {
+        const saved = (localStorage.getItem(CV_PERF_STORAGE_KEY) || 'fast').toLowerCase();
+        return saved === 'high' ? 'high' : 'fast';
+    }
+
+    function setCVPerfMode(mode) {
+        const normalized = (mode || '').toLowerCase() === 'high' ? 'high' : 'fast';
+        localStorage.setItem(CV_PERF_STORAGE_KEY, normalized);
+        document.querySelectorAll('[data-cv-mode-btn]').forEach(function (btn) {
+            const btnMode = (btn.getAttribute('data-cv-mode-btn') || '').toLowerCase();
+            btn.classList.toggle('active', btnMode === normalized);
+        });
+
+        const modal = document.getElementById('cvModal');
+        const chatMain = document.querySelector('.chat-main');
+        const splitPreviewOpen = Boolean(chatMain && chatMain.classList.contains('with-cv-preview'));
+        if ((modal && modal.classList.contains('open')) || splitPreviewOpen) {
+            if (typeof openCV === 'function') openCV(null, { forceOpen: true });
+        }
+    }
+
+    // Ensure the selector reflects persisted mode when the page script is evaluated.
+    (function initCVPerfMode() {
+        setCVPerfMode(getCVPerfMode());
+    })();
+
+    function showCVLoading() {
+        const body = document.querySelector('#cvModal .cv-modal-body');
+        const loader = document.getElementById('cvFrameLoader');
+        const frame = document.getElementById('cvFrame');
+
+        if (!body || !loader || !frame) return;
+
+        const hasLoadedOnce = frame.dataset.loaded === '1';
+        body.classList.toggle('loading-overlay', hasLoadedOnce);
+        body.classList.toggle('loading-first', !hasLoadedOnce);
+
+        setCVModalTitle('');
+        if (loader) loader.classList.add('visible');
+        frame.classList.add('is-loading');
+    }
+
+    function setCVModalTitle(fullName) {
+        const titleEl = document.getElementById('cvModalTitleText');
+        const frame = document.getElementById('cvFrame');
+        if (!titleEl) return;
+
+        const cvName = (fullName || '').trim();
+        const nextText = cvName ? `${cvName}'s CV` : 'CV Preview';
+
+        titleEl.textContent = nextText;
+        if (frame) frame.title = nextText;
+    }
+
+    function hideCVLoading(markLoaded = true) {
+        const body = document.querySelector('#cvModal .cv-modal-body');
+        const loader = document.getElementById('cvFrameLoader');
+        const frame = document.getElementById('cvFrame');
+        if (body) {
+            body.classList.remove('loading-overlay');
+            body.classList.remove('loading-first');
+        }
+        if (loader) loader.classList.remove('visible');
+        if (frame) {
+            frame.classList.remove('is-loading');
+            if (markLoaded) frame.dataset.loaded = '1';
+        }
+    }
+
+    function handleCVFrameLoad(frame) {
+        let resolvedName = '';
+        try {
+            const doc = frame && frame.contentDocument;
+            const headingName = doc ? (doc.querySelector('.header h1')?.textContent || '').trim() : '';
+            const titleName = doc ? (doc.title || '').replace(/\s*[\u2013-]\s*CV\s*$/i, '').trim() : '';
+            resolvedName = headingName || titleName;
+        } catch {
+            resolvedName = '';
+        }
+
+        setCVModalTitle(resolvedName);
+        scaleCVFrame(frame);
+        hideCVLoading(true);
+    }
+
+    function scaleCVFrame(frame) {
+        const container = frame.parentElement;
+        const containerW = container.clientWidth;
+        if (containerW < CV_DESIGN_WIDTH) {
+            const scale = containerW / CV_DESIGN_WIDTH;
+            // Make iframe its natural width, then scale it down to fit
+            frame.style.width = CV_DESIGN_WIDTH + 'px';
+            frame.style.height = Math.ceil(container.clientHeight / scale) + 'px';
+            frame.style.transform = 'scale(' + scale + ')';
+            frame.style.transformOrigin = 'top left';
+        } else {
+            // Desktop: reset any previously applied scaling
+            frame.style.width = '';
+            frame.style.height = '';
+            frame.style.transform = '';
+            frame.style.transformOrigin = '';
+        }
+    }
+
+    // Re-scale on window resize (e.g. orientation change)
+    window.addEventListener('resize', () => {
+        const frame = document.getElementById('cvFrame');
+        if (frame && frame.src) scaleCVFrame(frame);
+    });
+
+    function downloadCV() {
+        const buttons = Array.from(document.querySelectorAll('[data-cv-download-btn]'));
+        const btnStates = buttons.map(function (btn) {
+            return { btn: btn, html: btn.innerHTML };
+        });
+
+        buttons.forEach(function (btn) {
+            btn.disabled = true;
+            btn.innerHTML = '<i data-lucide="loader-circle" width="15" height="15" class="spin"></i><span class="cv-download-btn-label"> Generating…</span>';
+        });
+        lucide.createIcons();
+        startCVDownloadPhases();
+        const dlConvId = typeof currentConvId !== 'undefined' && currentConvId ? currentConvId : null;
+        const dlUrlObj = new URL("{{ url_for('cv.cv_download') }}", window.location.origin);
+        if (dlConvId) dlUrlObj.searchParams.set('conv_id', dlConvId);
+        dlUrlObj.searchParams.set('perf', getCVPerfMode() === 'high' ? 'high' : 'fast');
+        const dlUrl = dlUrlObj.toString();
+        let hasShownNetworkProgress = false;
+        fetchBlobWithProgress(dlUrl, (received, total, hasTotal) => {
+            if (!hasShownNetworkProgress) {
+                stopCVDownloadPhases();
+                hasShownNetworkProgress = true;
+            }
+            if (hasTotal) {
+                const percent = Math.round((received / total) * 100);
+                showCVDownloadStatus(`Downloading PDF... ${percent}%`, 'pending', 0, false);
+            } else {
+                const kb = Math.max(1, Math.round(received / 1024));
+                showCVDownloadStatus(`Downloading PDF... ${kb} KB`, 'pending', 0, true);
+            }
+        })
+            .then(({ blob, filename }) => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename || 'cv.pdf';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showCVDownloadStatus('PDF downloaded successfully.', 'success', 2600);
+            })
+            .catch(() => {
+                showCVDownloadStatus('Could not download PDF. Please try again.', 'error', 4200);
+            })
+            .finally(() => {
+                stopCVDownloadPhases();
+                btnStates.forEach(function (state) {
+                    state.btn.disabled = false;
+                    state.btn.innerHTML = state.html;
+                });
+                lucide.createIcons();
+            });
+    }
+</script>

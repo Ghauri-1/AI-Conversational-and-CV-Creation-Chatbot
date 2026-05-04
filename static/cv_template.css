@@ -1,0 +1,449 @@
+:root {
+    --cv-name-size: 16pt;
+    --cv-heading-size: 12pt;
+    --cv-body-size: 11pt;
+    --cv-meta-size: 10pt;
+    --cv-line-height: 1.35;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: "Source Serif 4", Georgia, serif;
+    background: #e8e8e8;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 100vh;
+    padding: 28px 14px;
+}
+
+.page {
+    background: #ffffff;
+    width: 794px;
+    min-height: 1123px;
+    padding: 44px 56px 52px;
+    box-shadow: 0 4px 40px rgba(0, 0, 0, 0.13);
+}
+
+@page {
+    size: A4;
+    margin: 16mm 14mm 16mm;
+}
+
+@media print {
+    body {
+        background: white;
+        padding: 0;
+        margin: 0;
+        display: block;
+        min-height: unset;
+    }
+
+    .page {
+        box-shadow: none;
+        width: auto;
+        min-height: unset;
+        padding: 0;
+    }
+
+    /* Keep semantic blocks together where possible in paged output */
+    .section-title,
+    .act-subsection-title,
+    .entry-header,
+    .entry-role {
+        break-after: avoid-page;
+        page-break-after: avoid;
+    }
+
+    .entry,
+    .skills-grid,
+    .act-list,
+    .cert-item,
+    .ref-text {
+        break-inside: avoid-page;
+        page-break-inside: avoid;
+    }
+
+    .entry-bullets,
+    .edu-detail,
+    .act-list li,
+    .about-text,
+    .ref-text,
+    .cert-item {
+        orphans: 3;
+        widows: 3;
+    }
+
+    /* WeasyPrint: replace pseudo-element bullets with text chars */
+    .entry-bullets li::before,
+    .edu-detail::before,
+    .skill-item::before,
+    .act-list li::before {
+        content: "\2022";
+        width: auto;
+        height: auto;
+        border-radius: 0;
+        background: none;
+        font-size: inherit;
+        display: inline-block;
+        line-height: 1;
+    }
+}
+
+/* ── Header ─────────────────────────────────────────────────────── */
+.header {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.header h1 {
+    font-weight: 700;
+    font-size: var(--cv-name-size);
+    letter-spacing: 0;
+    text-transform: none;
+    color: #111;
+    line-height: var(--cv-line-height);
+}
+
+.header .address-line {
+    font-weight: 400;
+    font-size: 14px;
+    color: #111;
+    margin-top: 3px;
+    line-height: 1.3;
+}
+
+/* ── Contact bar ─────────────────────────────────────────────────── */
+.contact-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 34px;
+    row-gap: 3px;
+    align-items: baseline;
+    margin-bottom: 26px;
+}
+
+.contact-bar .item {
+    display: block;
+    font-size: 14px;
+    color: #111;
+    line-height: 1.3;
+    text-align: center;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.contact-bar .item:nth-child(3),
+.contact-bar .item:nth-child(4) {
+    flex-basis: 100%;
+    text-align: center;
+    white-space: normal;
+}
+
+.contact-bar .item:nth-child(4) {
+    font-style: italic;
+}
+
+.contact-bar .item:empty {
+    display: none;
+}
+
+/* ── Section ──────────────────────────────────────────────────────── */
+.section {
+    margin-bottom: 20px;
+}
+
+.section-title {
+    font-weight: 700;
+    font-size: var(--cv-heading-size);
+    letter-spacing: 0;
+    text-transform: uppercase;
+    color: #111;
+    margin-bottom: 7px;
+}
+
+/* Consistent CV typography scale for preview and PDF */
+.header .address-line,
+.contact-bar .item,
+.about-text,
+.entry-org,
+.entry-dates,
+.entry-role,
+.entry-bullets li,
+.edu-detail,
+.skill-item,
+.act-list li,
+.act-subsection-title,
+.ref-text,
+.cert-item {
+    font-size: var(--cv-body-size);
+    line-height: var(--cv-line-height);
+}
+
+.entry-location,
+.proj-date,
+.cert-meta {
+    font-size: var(--cv-meta-size);
+    line-height: var(--cv-line-height);
+}
+
+.section-divider-inline {
+    border: none;
+    border-top: 1px solid #111;
+    margin: 0 0 12px;
+}
+
+/* ── Personal Profile ──────────────────────────────────────────────── */
+.about-text {
+    font-size: 14px;
+    line-height: 1.38;
+    color: #111;
+}
+
+/* ── Entry ─────────────────────────────────────────────────────── */
+.entry {
+    margin-bottom: 10px;
+}
+
+.entry:last-child {
+    margin-bottom: 0;
+}
+
+.entry-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.entry-org {
+    font-size: 14px;
+    font-weight: 700;
+    color: #111;
+}
+
+.entry-location {
+    font-size: 13.5px;
+    font-weight: 400;
+    color: #111;
+}
+
+.entry-dates {
+    font-size: 14px;
+    color: #111;
+    font-style: normal;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.entry-role {
+    font-size: 14px;
+    font-weight: 400;
+    font-style: italic;
+    color: #111;
+    margin-top: 2px;
+    margin-bottom: 3px;
+}
+
+/* Bullet lists */
+.entry-bullets {
+    list-style: none;
+    margin: 2px 0 0;
+    padding: 0;
+}
+
+.entry-bullets li {
+    font-size: 14px;
+    color: #111;
+    line-height: 1.36;
+    padding-left: 14px;
+    position: relative;
+}
+
+.entry-bullets li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: #111;
+}
+
+.entry-bullets li:empty {
+    display: none;
+}
+
+/* ── Education detail lines ──────────────────────────────────────── */
+.entry-header+.edu-detail {
+    margin-top: 2px;
+}
+
+.edu-detail {
+    font-size: 14px;
+    color: #111;
+    line-height: 1.36;
+    padding-left: 14px;
+    position: relative;
+}
+
+.edu-detail::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: #111;
+}
+
+.edu-detail:empty {
+    display: none;
+}
+
+/* ── Skills grid ────────────────────────────────────────────────── */
+.skills-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 10px;
+}
+
+.skill-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: #111;
+    line-height: 1.36;
+}
+
+.skill-item::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #000;
+    flex-shrink: 0;
+}
+
+.skill-item:empty {
+    display: none;
+}
+
+/* ── Activities / lists ──────────────────────────────────────────── */
+.act-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.act-list li {
+    font-size: 14px;
+    color: #111;
+    line-height: 1.36;
+    padding-left: 14px;
+    position: relative;
+}
+
+.act-list li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: #111;
+}
+
+.act-list li:empty {
+    display: none;
+}
+
+.act-subsection-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #111;
+    letter-spacing: 0;
+    margin-top: 7px;
+    margin-bottom: 3px;
+}
+
+.act-subsection-title:first-child {
+    margin-top: 0;
+}
+
+/* ── References ──────────────────────────────────────────────────── */
+.ref-text {
+    font-size: 14px;
+    color: #111;
+    line-height: 1.36;
+    font-style: normal;
+}
+
+.ref-text+.ref-text {
+    margin-top: 6px;
+}
+
+/* ── Projects ────────────────────────────────────────────────────── */
+.proj-date {
+    font-size: 13.5px;
+    color: #111;
+    font-style: italic;
+    margin-left: 6px;
+}
+
+/* ── Certifications ──────────────────────────────────────────────── */
+.cert-item {
+    font-size: 14px;
+    color: #111;
+    line-height: 1.36;
+    margin-bottom: 4px;
+}
+
+.cert-item:last-child {
+    margin-bottom: 0;
+}
+
+.cert-meta {
+    font-size: 13.5px;
+    color: #111;
+    font-style: italic;
+}
+
+@media (max-width: 700px) {
+    body {
+        padding: 16px 10px;
+    }
+
+    .page {
+        width: 100%;
+        min-height: auto;
+        padding: 24px 16px 28px;
+        box-shadow: none;
+    }
+
+    .contact-bar {
+        display: block;
+    }
+
+    .contact-bar .item,
+    .contact-bar .item:nth-child(1),
+    .contact-bar .item:nth-child(2),
+    .contact-bar .item:nth-child(3),
+    .contact-bar .item:nth-child(4) {
+        text-align: left;
+    }
+
+    .entry-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+    }
+
+    .entry-dates {
+        white-space: normal;
+    }
+
+    .skills-grid {
+        grid-template-columns: 1fr;
+    }
+}

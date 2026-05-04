@@ -1,0 +1,58 @@
+<!-- Edit Profile Modal -->
+<div class="profile-modal-overlay" id="profileModal" onclick="closeProfileModal()">
+    <div class="profile-modal" onclick="event.stopPropagation()" role="dialog" aria-modal="true">
+        <div class="profile-modal-header">
+            <div class="profile-modal-title">
+                <i data-lucide="user" width="18" height="18"></i> Edit Profile
+            </div>
+            <button class="cv-close-btn" onclick="closeProfileModal()" title="Close">
+                <i data-lucide="x" width="15" height="15"></i>
+            </button>
+        </div>
+
+        <div class="profile-modal-body">
+            <div class="profile-form-group">
+                <label class="profile-form-label" for="pf-name">Full Name</label>
+                <input id="pf-name" class="profile-form-input" type="text" value="{{ current_user.name or '' }}"
+                    placeholder="Your full name">
+            </div>
+            <div class="profile-form-group">
+                <label class="profile-form-label" for="pf-username">Username</label>
+                <input id="pf-username" class="profile-form-input" type="text" value="{{ current_user.username }}"
+                    placeholder="Username">
+            </div>
+            <div class="profile-form-group">
+                <label class="profile-form-label" for="pf-email">Email</label>
+                <input id="pf-email" class="profile-form-input" type="email" value="{{ current_user.email }}"
+                    placeholder="Email address">
+            </div>
+            <div class="profile-form-group">
+                <label class="profile-form-label" for="pf-phone">Phone</label>
+                <input id="pf-phone" class="profile-form-input" type="text" value="{{ current_user.phone or '' }}"
+                    placeholder="Phone number">
+            </div>
+            <div class="profile-form-group">
+                <label class="profile-form-label" for="pf-address">Address / Location</label>
+                <input id="pf-address" class="profile-form-input" type="text" value="{{ current_user.address or '' }}"
+                    placeholder="City, Country">
+            </div>
+            <div class="profile-form-group">
+                <label class="profile-form-label" for="pf-linkedin">LinkedIn URL</label>
+                <input id="pf-linkedin" class="profile-form-input" type="text" value="{{ current_user.linkedin or '' }}"
+                    placeholder="https://linkedin.com/in/you">
+            </div>
+            <div class="profile-form-group">
+                <label class="profile-form-label" for="pf-summary">Profile Summary</label>
+                <textarea id="pf-summary" class="profile-form-input profile-form-textarea"
+                    placeholder="A short professional summary...">{{ current_user.summary or '' }}</textarea>
+            </div>
+        </div>
+
+        <div class="profile-modal-footer">
+            <span class="profile-msg" id="profile-msg"></span>
+            <button class="profile-save-btn" id="profile-save-btn" onclick="saveProfile()">
+                <i data-lucide="save" width="15" height="15"></i> Save Changes
+            </button>
+        </div>
+    </div>
+</div>

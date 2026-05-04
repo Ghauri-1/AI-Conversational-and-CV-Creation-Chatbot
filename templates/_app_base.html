@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Career Assistant{% endblock %}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body>
+    <div class="dashboard">
+        {% include '_sidebar.html' %}
+
+        {#
+        #page-content is the SPA swap target.
+        Both page HTML (block page_content) and page-specific
+        inline scripts (block page_scripts) live inside it so
+        that spaNavigate() can extract and re-execute them.
+        #}
+        <div id="page-content" data-page="{{ active_page }}">
+            {% block page_content %}{% endblock %}
+            {% block page_scripts %}{% endblock %}
+        </div>
+    </div>
+
+    {% include 'partials/modals/_cv_preview.html' %}
+
+    {# CV preview URL — available globally before app.js loads #}
+    <script>window.CV_BASE_URL = "{{ url_for('cv.cv_preview') }}";</script>
+
+    {# Shared application JS: mobile sidebar, openCV/closeCV, spaNavigate #}
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+    {# Initialise Lucide icons after all content and scripts are ready #}
+    <script>lucide.createIcons();</script>
+</body>
+
+</html>

@@ -1,0 +1,143 @@
+{% extends '_app_base.html' %}
+
+{% block title %}Dashboard – AI Career Assistant{% endblock %}
+
+{% block extra_head %}
+<style>
+    .card.cv-card {
+        cursor: pointer;
+        transition: box-shadow 0.2s, transform 0.2s, border-color 0.2s;
+    }
+
+    .card.cv-card:hover {
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.13);
+        transform: translateY(-3px);
+        border-color: #1877f2;
+    }
+
+    .card.cv-card:hover .card-btn.cv-btn {
+        background: #1877f2;
+        color: white;
+    }
+
+    .card-btn.cv-btn {
+        background: #e7f0fd;
+        color: #1877f2;
+        border: none;
+        cursor: pointer;
+        display: inline-block;
+        margin-top: 8px;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        text-align: center;
+        transition: background 0.2s, color 0.2s;
+        width: 100%;
+    }
+</style>
+{% endblock %}
+
+{% block page_content %}
+<div class="dash-content-col">
+
+    <!-- ── MOBILE TOPBAR ── -->
+    <header class="dash-mobile-header">
+        <button class="hamburger-btn" onclick="openMobileSidebar()" title="Menu">
+            <i data-lucide="menu" width="20" height="20"></i>
+        </button>
+        <span class="dash-mobile-title">AI Career Assistant</span>
+    </header>
+
+    <!-- ── MAIN CONTENT ── -->
+    <main class="dash-main">
+        {% if message %}
+        <div class="error-msg" style="margin-bottom:24px;">
+            {{ message }}
+            <button onclick="this.parentElement.style.display='none'"
+                style="float:right; background:none; border:none; font-size:16px; cursor:pointer;">
+                <i data-lucide="x" width="16" height="16"></i>
+            </button>
+        </div>
+        {% endif %}
+
+        <div class="dash-welcome">
+            <h1>Good to see you, {{ (current_user.name or current_user.username).split()[0] }} &#128075;</h1>
+            <p>What would you like to work on today?</p>
+        </div>
+
+        <div class="dash-cards">
+
+            <div class="card">
+                <div class="card-icon blue"><i data-lucide="message-circle" width="22" height="22"></i></div>
+                <h2>Start New Chat</h2>
+                <p>Build or improve your CV through natural conversation with AI.</p>
+                <a href="javascript:void(0)" id="dash-new-chat-btn" onclick="startNewChat()" class="card-btn">Open
+                    Chat</a>
+            </div>
+
+            <div class="card cv-card" id="dash-cv-card" onclick="dashOpenCV(this)">
+                <div class="card-icon green"><i data-lucide="file-text" width="22" height="22"></i></div>
+                <h2>Latest CV</h2>
+                <p>View and download your most recent chat CV in a professional format.</p>
+                <p class="card-meta" id="latest-cv-source-dashboard">
+                    {% if conversations and conversations|length > 0 %}
+                    From chat: {{ conversations[0].title or 'Untitled chat' }}
+                    {% else %}
+                    Start a chat to build your first CV.
+                    {% endif %}
+                </p>
+                <span class="card-btn cv-btn" id="dash-cv-btn">View Latest CV</span>
+            </div>
+
+            <div class="card cv-card" id="dash-ats-card" data-href="{{ url_for('auth.ats_analyzer') }}"
+                onclick="dashGoATS(this)">
+                <div class="card-icon orange"><i data-lucide="target" width="22" height="22"></i></div>
+                <h2>ATS Analyzer</h2>
+                <p>Check how well your CV matches any job description.</p>
+                <span class="card-btn cv-btn" id="dash-ats-btn">Try ATS Analyzer</span>
+            </div>
+
+        </div>
+    </main>
+</div><!-- /.dash-content-col -->
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+    // Set the active conversation ID so openCV() / downloadCV() use the right conv
+    window.currentConvId = "{{ latest_conv_id or '' }}";
+    if (!window.currentConvId) {
+        window.currentConvId = null;
+    }
+
+    function setCardLoading(btn, card, label) {
+        if (btn) {
+            btn.classList.add('loading');
+            btn.innerHTML = '<i data-lucide="loader-circle" width="15" height="15" class="spin"></i><span>' + label + '</span>';
+            lucide.createIcons({ nodes: [btn] });
+        }
+        if (card) card.classList.add('is-loading');
+    }
+
+    function clearCardLoading(btn, card, label) {
+        if (btn) {
+            btn.classList.remove('loading');
+            btn.innerHTML = label;
+        }
+        if (card) card.classList.remove('is-loading');
+    }
+
+
+    function dashOpenCV(cardEl) {
+        // openCV opens a modal on the same page — just call it directly, no persistent loading state
+        openCV(window.event || null);
+    }
+
+    function dashGoATS(cardEl) {
+        const btn = cardEl.querySelector('#dash-ats-btn');
+        setCardLoading(btn, cardEl, 'Loading…');
+        spaNavigate(cardEl.dataset.href);
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,928 @@
+{% extends '_app_base.html' %}
+
+{% block title %}Chat – AI Career Assistant{% endblock %}
+
+{% block page_content %}
+<main class="chat-main" data-conv-id="{{ active_conv_id or '' }}">
+
+  <div class="chat-topbar">
+    <div class="chat-topbar-left">
+      <button class="hamburger-btn" id="hamburger-btn" onclick="openMobileSidebar()" title="Menu">
+        <i data-lucide="menu" width="20" height="20"></i>
+      </button>
+      <span class="chat-topbar-title"><i data-lucide="message-circle" width="17" height="17"></i> <span
+          id="chat-topbar-title-text" class="chat-topbar-title-text">CV Assistant</span></span>
+    </div>
+    <div class="chat-topbar-right">
+      <button id="cv-preview-btn" class="topbar-cv-btn" onclick="openCV()" title="Open CV workspace"
+        style="display:none">
+        <i data-lucide="file-text" width="14" height="14"></i> CV Workspace
+      </button>
+    </div>
+  </div>
+
+  <div class="chat-workspace" id="chat-workspace">
+    <section class="chat-column" id="chat-column">
+      <div class="chat-messages-wrap">
+        <div class="chat-messages" id="chat-messages">
+          <!-- Skeleton shown until history loads -->
+          <div class="chat-skeleton-wrap" id="chat-history-skeleton">
+            <div class="chat-skeleton-row assistant">
+              <div class="skel skel-bubble long"></div>
+              <div class="skel skel-bubble mid"></div>
+            </div>
+            <div class="chat-skeleton-row user">
+              <div class="skel skel-bubble wide"></div>
+            </div>
+            <div class="chat-skeleton-row assistant">
+              <div class="skel skel-bubble mid"></div>
+              <div class="skel skel-bubble long"></div>
+              <div class="skel skel-bubble short"></div>
+            </div>
+            <div class="chat-skeleton-row user">
+              <div class="skel skel-bubble short"></div>
+            </div>
+          </div>
+        </div>
+        <button id="scroll-to-bottom-btn" class="scroll-to-bottom-btn" title="Scroll to bottom">
+          <i data-lucide="chevrons-down" width="16" height="16"></i>
+        </button>
+      </div>
+
+      <div class="chat-input-bar">
+        <div class="chat-input-wrap" id="chat-input-wrap">
+          <textarea id="chat-input" class="chat-textarea" placeholder="Ask me anything..." rows="1"
+            maxlength="5000"></textarea>
+          <div class="chat-input-footer">
+            <span class="chat-input-hint">Shift &#x21b5; for new line</span>
+            <div class="chat-input-footer-right">
+              <span class="chat-char-count" id="chat-char-count">0 / 5000</span>
+            </div>
+          </div>
+          <button id="chat-send-btn" class="chat-send-btn" disabled title="Send message">
+            <i data-lucide="arrow-up" width="16" height="16"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="chat-cv-resizer" id="chat-cv-resizer" role="separator" aria-label="Resize CV preview"
+      aria-orientation="vertical"></div>
+
+    <aside class="chat-cv-panel" id="chat-cv-panel" aria-hidden="true">
+      <div class="chat-cv-panel-header">
+        <div class="chat-cv-panel-title">
+          <i data-lucide="file-text" width="15" height="15"></i>
+          <span id="chatCvPanelTitleText">CV Preview</span>
+        </div>
+        <div class="chat-cv-panel-actions">
+          <div class="chat-cv-render-wrap" role="group" aria-label="Preview render mode">
+            <span class="chat-cv-render-label">Render</span>
+            <div class="cv-quality-switch chat-cv-quality-switch">
+              <button type="button" class="cv-quality-btn" data-cv-mode-btn="fast" onclick="setCVPerfMode('fast')"
+                title="Fast mode: quicker rendering using local fallback fonts.">
+                <i data-lucide="zap" width="12" height="12"></i>
+                Fast
+              </button>
+              <button type="button" class="cv-quality-btn" data-cv-mode-btn="high" onclick="setCVPerfMode('high')"
+                title="High mode: best typography quality, may render slower.">
+                <i data-lucide="sparkles" width="12" height="12"></i>
+                High
+              </button>
+            </div>
+          </div>
+          <button class="cv-download-btn chat-cv-download-btn" data-cv-download-btn type="button" onclick="downloadCV()"
+            title="Download PDF">
+            <i data-lucide="download" width="14" height="14"></i>
+            <span class="cv-download-btn-label">Download</span>
+          </button>
+          <button class="chat-cv-close-btn" type="button" onclick="closeCV()" title="Close preview">
+            <i data-lucide="x" width="14" height="14"></i>
+          </button>
+        </div>
+      </div>
+      <div class="chat-cv-panel-body" id="chat-cv-panel-body">
+        <div id="chatCvFrameLoader" class="chat-cv-frame-loader" role="status" aria-live="polite">
+          <i data-lucide="loader-circle" width="18" height="18" class="spin"></i>
+          <span>Loading preview...</span>
+        </div>
+        <iframe id="chatCvFrame" src="" title="Chat CV preview"></iframe>
+      </div>
+    </aside>
+  </div>
+
+</main>
+{% endblock %}
+
+{% block page_scripts %}
+<script>
+  (function () {
+    // Expose conv ID globally so app.js openCV() and _cv_preview.html downloadCV() can use it
+    const _convId = document.querySelector('.chat-main').dataset.convId;
+    window.currentConvId = _convId || null;
+
+    marked.setOptions({ breaks: true });
+
+    const messagesEl = document.getElementById('chat-messages');
+    const inputEl = document.getElementById('chat-input');
+    const sendBtn = document.getElementById('chat-send-btn');
+    const chatMainEl = document.querySelector('.chat-main');
+    const chatCvPanelEl = document.getElementById('chat-cv-panel');
+    const chatCvResizerEl = document.getElementById('chat-cv-resizer');
+    const chatCvFrameEl = document.getElementById('chatCvFrame');
+    const chatCvPanelBodyEl = document.getElementById('chat-cv-panel-body');
+    const chatCvLoaderEl = document.getElementById('chatCvFrameLoader');
+    const chatTopbarTitleEl = document.getElementById('chat-topbar-title-text');
+    const CHAT_CV_PANE_WIDTH_STORAGE_KEY = 'chat:cv-pane-width:v1';
+    const CHAT_CV_OPEN_STORAGE_KEY = 'chat:cv-pane-open:v1';
+    const CHAT_CV_PANE_MIN_PX = 480;
+    const CHAT_CV_CHAT_MIN_PX = 480;
+    let chatCvPreviewName = '';
+    let lastThinkingPhase = null;
+    let isDraggingCvResizer = false;
+    let hasAttemptedCvPreviewRestore = false;
+
+    function isDesktopChatSplitEligible() {
+      return window.matchMedia('(min-width: 901px)').matches;
+    }
+
+    function showChatCvLoading() {
+      if (!chatCvPanelBodyEl || !chatCvLoaderEl || !chatCvFrameEl) return;
+      const hasLoadedOnce = chatCvFrameEl.dataset.loaded === '1';
+      chatCvPanelBodyEl.classList.toggle('loading-overlay', hasLoadedOnce);
+      setChatCvPanelTitle('');
+      chatCvLoaderEl.classList.add('visible');
+      chatCvFrameEl.classList.add('is-loading');
+    }
+
+    function setChatCvPanelTitle(fullName) {
+      const titleEl = document.getElementById('chatCvPanelTitleText');
+      if (!titleEl) return;
+
+      const cvName = (fullName || '').trim();
+      chatCvPreviewName = cvName;
+      const nextText = cvName ? `${cvName}'s CV` : 'CV Preview';
+      titleEl.textContent = nextText;
+      if (chatCvFrameEl) chatCvFrameEl.title = nextText;
+
+      // When split preview is open on desktop, mirror the loaded CV name in the topbar.
+      if (chatMainEl && chatMainEl.classList.contains('with-cv-preview')) {
+        syncChatTopbarTitle();
+      }
+    }
+
+    function hideChatCvLoading(markLoaded = true) {
+      if (chatCvPanelBodyEl) chatCvPanelBodyEl.classList.remove('loading-overlay');
+      if (chatCvLoaderEl) chatCvLoaderEl.classList.remove('visible');
+      if (chatCvFrameEl) {
+        chatCvFrameEl.classList.remove('is-loading');
+        if (markLoaded) chatCvFrameEl.dataset.loaded = '1';
+      }
+    }
+
+    function scaleChatCvFrame() {
+      if (!chatCvFrameEl || !chatCvPanelBodyEl) return;
+      if (typeof scaleCVFrame === 'function') {
+        scaleCVFrame(chatCvFrameEl);
+      }
+    }
+
+    function getMaxChatCvPaneWidth() {
+      if (!chatMainEl) return 860;
+      const mainWidth = chatMainEl.clientWidth || 1200;
+      return Math.max(CHAT_CV_PANE_MIN_PX, mainWidth - CHAT_CV_CHAT_MIN_PX);
+    }
+
+    function clampChatCvPaneWidth(px) {
+      const value = Number(px) || 0;
+      const max = getMaxChatCvPaneWidth();
+      return Math.max(CHAT_CV_PANE_MIN_PX, Math.min(max, value));
+    }
+
+    function setChatCvPaneWidth(px, persist = false) {
+      if (!chatMainEl) return;
+      const next = clampChatCvPaneWidth(px);
+      chatMainEl.style.setProperty('--chat-cv-pane-width', next + 'px');
+      if (persist) {
+        try {
+          localStorage.setItem(CHAT_CV_PANE_WIDTH_STORAGE_KEY, String(next));
+        } catch { }
+      }
+    }
+
+    function restoreChatCvPaneWidth() {
+      try {
+        const stored = Number(localStorage.getItem(CHAT_CV_PANE_WIDTH_STORAGE_KEY) || 0);
+        const max = getMaxChatCvPaneWidth();
+        const preferred = Math.min(max, 820);
+
+        if (stored > 0) {
+          // If a previously saved width is too narrow, bump to a readable default.
+          const minReadable = Math.min(620, max);
+          const next = stored < minReadable ? preferred : stored;
+          setChatCvPaneWidth(next, false);
+          return;
+        }
+
+        // First-time open: default to a wide pane to avoid heavy iframe down-scaling.
+        setChatCvPaneWidth(preferred, false);
+      } catch { }
+    }
+
+    function readPersistedCvPreviewOpen() {
+      try {
+        return localStorage.getItem(CHAT_CV_OPEN_STORAGE_KEY) === '1';
+      } catch {
+        return false;
+      }
+    }
+
+    function persistCvPreviewOpenState(open) {
+      try {
+        localStorage.setItem(CHAT_CV_OPEN_STORAGE_KEY, open ? '1' : '0');
+      } catch { }
+    }
+
+    function setTopbarPreviewButtonActive(active) {
+      const btn = document.getElementById('cv-preview-btn');
+      if (!btn) return;
+      btn.classList.toggle('is-active', Boolean(active));
+      btn.title = active ? 'Close CV workspace' : 'Open CV workspace';
+    }
+
+    function getConversationTitleForTopbar(convId) {
+      const byConv = convId
+        ? document.querySelector(`.sidebar-conv-wrap[data-conv-id="${convId}"] .sidebar-conv-item`)
+        : null;
+      const active = document.querySelector('.sidebar-conv-wrap.active .sidebar-conv-item');
+      const first = document.querySelector('.sidebar-conv-wrap .sidebar-conv-item');
+      const link = byConv || active || first;
+      if (!link) return '';
+      return (link.getAttribute('title') || link.textContent || '').trim();
+    }
+
+    function syncChatTopbarTitle(explicitTitle) {
+      if (!chatTopbarTitleEl) return;
+      const isDesktop = window.matchMedia('(min-width: 901px)').matches;
+      const splitPreviewOpen = Boolean(chatMainEl && chatMainEl.classList.contains('with-cv-preview'));
+      const splitPreviewLabel = chatCvPreviewName ? `${chatCvPreviewName}'s CV` : 'CV Preview';
+      const candidate = splitPreviewOpen
+        ? splitPreviewLabel
+        : ((explicitTitle || '').trim() || getConversationTitleForTopbar(window.currentConvId));
+      const nextTitle = isDesktop ? (candidate || 'CV Assistant') : 'CV Assistant';
+      chatTopbarTitleEl.textContent = nextTitle;
+      chatTopbarTitleEl.title = nextTitle;
+    }
+
+    function startChatCvResize(event) {
+      if (!chatMainEl || !chatCvPanelEl || !chatMainEl.classList.contains('with-cv-preview')) return;
+      if (!isDesktopChatSplitEligible()) return;
+
+      event.preventDefault();
+      const startX = event.clientX;
+      const startWidth = chatCvPanelEl.getBoundingClientRect().width;
+      isDraggingCvResizer = true;
+      document.body.classList.add('is-resizing-chat-cv');
+
+      // Capture pointer so move/up events always fire even if cursor leaves the window
+      chatCvResizerEl.setPointerCapture(event.pointerId);
+
+      let rafPending = false;
+      function onMove(moveEvent) {
+        const delta = startX - moveEvent.clientX;
+        setChatCvPaneWidth(startWidth + delta, false);
+        if (!rafPending) {
+          rafPending = true;
+          requestAnimationFrame(function () {
+            scaleChatCvFrame();
+            rafPending = false;
+          });
+        }
+      }
+
+      function onUp(moveEvent) {
+        const delta = startX - moveEvent.clientX;
+        setChatCvPaneWidth(startWidth + delta, true);
+        isDraggingCvResizer = false;
+        document.body.classList.remove('is-resizing-chat-cv');
+        chatCvResizerEl.releasePointerCapture(moveEvent.pointerId);
+        chatCvResizerEl.removeEventListener('pointermove', onMove);
+        chatCvResizerEl.removeEventListener('pointerup', onUp);
+        chatCvResizerEl.removeEventListener('pointercancel', onUp);
+        scaleChatCvFrame();
+      }
+
+      chatCvResizerEl.addEventListener('pointermove', onMove);
+      chatCvResizerEl.addEventListener('pointerup', onUp);
+      chatCvResizerEl.addEventListener('pointercancel', onUp);
+    }
+
+    if (chatCvResizerEl) {
+      chatCvResizerEl.addEventListener('pointerdown', startChatCvResize);
+    }
+
+    restoreChatCvPaneWidth();
+
+    window.openChatSplitPreview = function (cvUrl) {
+      if (!isDesktopChatSplitEligible()) return false;
+      if (!chatMainEl || !chatCvPanelEl || !chatCvFrameEl) return false;
+
+      restoreChatCvPaneWidth();
+      chatMainEl.classList.add('with-cv-preview');
+      chatCvPanelEl.setAttribute('aria-hidden', 'false');
+      persistCvPreviewOpenState(true);
+      setTopbarPreviewButtonActive(true);
+      showChatCvLoading();
+      chatCvFrameEl.src = cvUrl;
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons({ nodes: [chatCvPanelEl] });
+      }
+      // Sync render-mode button active state — needed after SPA navigation replaces the DOM.
+      // Do NOT call setCVPerfMode() here — it triggers openCV() creating an infinite reload loop.
+      const _syncMode = (typeof window.getCVPerfMode === 'function') ? window.getCVPerfMode() : 'fast';
+      chatCvPanelEl.querySelectorAll('[data-cv-mode-btn]').forEach(function (btn) {
+        btn.classList.toggle('active', (btn.getAttribute('data-cv-mode-btn') || '').toLowerCase() === _syncMode);
+      });
+      return true;
+    };
+
+    window.closeChatSplitPreview = function (persist = true) {
+      if (!chatMainEl || !chatCvPanelEl) return false;
+      const wasOpen = chatMainEl.classList.contains('with-cv-preview');
+      chatMainEl.classList.remove('with-cv-preview');
+      chatCvPanelEl.setAttribute('aria-hidden', 'true');
+      if (persist) persistCvPreviewOpenState(false);
+      setTopbarPreviewButtonActive(false);
+      syncChatTopbarTitle();
+      return wasOpen;
+    };
+
+    if (chatCvFrameEl) {
+      chatCvFrameEl.addEventListener('load', function () {
+        let resolvedName = '';
+        try {
+          const doc = chatCvFrameEl.contentDocument;
+          const headingName = doc ? (doc.querySelector('.header h1')?.textContent || '').trim() : '';
+          const titleName = doc ? (doc.title || '').replace(/\s*[\u2013-]\s*CV\s*$/i, '').trim() : '';
+          resolvedName = headingName || titleName;
+        } catch {
+          resolvedName = '';
+        }
+
+        setChatCvPanelTitle(resolvedName);
+        scaleChatCvFrame();
+        hideChatCvLoading(true);
+      });
+      chatCvFrameEl.addEventListener('error', function () {
+        hideChatCvLoading(false);
+      });
+    }
+
+    window.addEventListener('resize', function () {
+      syncChatTopbarTitle();
+      if (!chatMainEl || !chatMainEl.classList.contains('with-cv-preview')) return;
+      if (!isDesktopChatSplitEligible()) {
+        window.closeChatSplitPreview(false);
+        return;
+      }
+      const currentWidth = chatCvPanelEl ? chatCvPanelEl.getBoundingClientRect().width : 0;
+      if (currentWidth > 0) {
+        setChatCvPaneWidth(currentWidth, false);
+      }
+      if (!isDraggingCvResizer) {
+        const max = getMaxChatCvPaneWidth();
+        const preferred = Number((chatMainEl.style.getPropertyValue('--chat-cv-pane-width') || '').replace('px', '')) || max;
+        setChatCvPaneWidth(preferred, false);
+      }
+      scaleChatCvFrame();
+    });
+
+    function maybeHaptic(pattern) {
+      try {
+        if (navigator.vibrate) navigator.vibrate(pattern);
+      } catch { }
+    }
+
+    function formatToolLabel(toolName) {
+      if (!toolName) return '';
+      if (/\s|:/.test(toolName)) return toolName.toLowerCase();
+      const labels = {
+        get_cv_data: 'read cv details',
+        add_cv_data: 'add cv details',
+        update_cv_data: 'update cv details',
+        delete_cv_data: 'remove cv details',
+        patch_cv_field: 'apply targeted update',
+        delete_activities_by_category: 'clear activity section',
+        get_personal_info: 'read personal details',
+        upsert_personal_info: 'save personal details',
+      };
+      return labels[toolName] || '';
+    }
+
+    function getToolBadgeTone(label) {
+      if (!label) return '';
+      if (/^(removing|clearing|deleting|remove|clear|delete)\b/.test(label)) return 'danger';
+      if (/\b(skipped|duplicate)\b/.test(label)) return 'warn';
+      if (/^(reading|processing|checking|read|process|check)\b/.test(label)) return 'warn';
+      if (/^(adding|updating|saving|applying|creating|add|update|save|apply|create)\b/.test(label)) return 'success';
+      return 'warn';
+    }
+
+    function appendMessage(role, text) {
+      const wrap = document.createElement('div');
+      wrap.className = 'msg-wrap msg-' + role;
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+      bubble.innerHTML = marked.parse(text);
+      wrap.appendChild(bubble);
+      messagesEl.appendChild(wrap);
+      addMessageActions(wrap, text, role);
+      scrollToBottom();
+    }
+
+    function normalizeThinkingMessage(message) {
+      if (!message) return 'Thinking';
+      return String(message)
+        .replace(/(\.{3,}|…)+\s*$/g, '')
+        .trim();
+    }
+
+    function appendThinking(initialMessage = 'Thinking') {
+      const wrap = document.createElement('div');
+      wrap.className = 'msg-wrap msg-assistant';
+      wrap.id = 'thinking-bubble';
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-bubble msg-thinking';
+      bubble.innerHTML = `
+        <div class="msg-thinking-head">
+          <span id="thinking-status-spark" class="msg-thinking-spark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M13 2 4 14h7l-1 8 10-13h-7z"></path>
+            </svg>
+          </span>
+          <span id="thinking-status-text" class="msg-thinking-text">${normalizeThinkingMessage(initialMessage)}</span>
+        </div>
+        <div id="thinking-tool-chip" class="msg-thinking-chip" style="display:none"></div>
+      `;
+      wrap.appendChild(bubble);
+      messagesEl.appendChild(wrap);
+      scrollToBottom();
+    }
+
+    function updateThinkingStatus(message, phase = 'thinking', toolName = null) {
+      const wrap = document.getElementById('thinking-bubble');
+      if (!wrap) return;
+
+      const textEl = document.getElementById('thinking-status-text');
+      const sparkEl = document.getElementById('thinking-status-spark');
+      const toolChipEl = document.getElementById('thinking-tool-chip');
+
+      if (textEl && message) textEl.textContent = normalizeThinkingMessage(message);
+      if (wrap && phase) {
+        if (phase !== lastThinkingPhase) {
+          if (phase === 'tool') maybeHaptic(8);
+          if (phase === 'done') maybeHaptic([10, 18, 10]);
+          if (phase === 'error') maybeHaptic([18, 24, 18]);
+          lastThinkingPhase = phase;
+        }
+        wrap.dataset.phase = phase;
+      }
+
+      if (sparkEl) {
+        sparkEl.classList.toggle('is-idle', phase === 'done' || phase === 'error');
+      }
+
+      if (toolChipEl) {
+        const formattedToolLabel = formatToolLabel(toolName);
+        if (formattedToolLabel) {
+          toolChipEl.style.display = 'inline-flex';
+          toolChipEl.className = `msg-thinking-chip msg-thinking-chip--${getToolBadgeTone(formattedToolLabel)}`;
+          toolChipEl.textContent = formattedToolLabel;
+        } else {
+          toolChipEl.style.display = 'none';
+          toolChipEl.className = 'msg-thinking-chip';
+          toolChipEl.textContent = '';
+        }
+      }
+
+      scrollToBottom();
+    }
+
+    function removeThinking() {
+      lastThinkingPhase = null;
+      const el = document.getElementById('thinking-bubble');
+      if (el) el.remove();
+    }
+
+    function scrollToBottom(smooth = false) {
+      if (smooth) {
+        messagesEl.scrollTo({ top: messagesEl.scrollHeight, behavior: 'smooth' });
+      } else {
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+    }
+
+    function addMessageActions(wrap, text, role) {
+      wrap.dataset.text = text;
+      wrap.dataset.role = role;
+
+      const actions = document.createElement('div');
+      actions.className = 'msg-actions';
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'msg-action-btn';
+      copyBtn.title = 'Copy';
+      copyBtn.innerHTML = '<i data-lucide="copy" width="13" height="13"></i>';
+      copyBtn.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          copyBtn.classList.add('copied');
+          copyBtn.innerHTML = '<i data-lucide="check" width="13" height="13"></i>';
+          lucide.createIcons({ nodes: [copyBtn] });
+          setTimeout(() => {
+            copyBtn.classList.remove('copied');
+            copyBtn.innerHTML = '<i data-lucide="copy" width="13" height="13"></i>';
+            lucide.createIcons({ nodes: [copyBtn] });
+          }, 1800);
+        } catch { }
+      });
+      actions.appendChild(copyBtn);
+
+      const retryBtn = document.createElement('button');
+      retryBtn.className = 'msg-action-btn';
+      retryBtn.title = role === 'user' ? 'Resend' : 'Regenerate';
+      retryBtn.innerHTML = '<i data-lucide="rotate-ccw" width="13" height="13"></i>';
+      retryBtn.addEventListener('click', () => {
+        if (sendBtn.dataset.sending === '1') return;
+        if (role === 'user') {
+          retryMessage(text);
+        } else {
+          const allWraps = [...messagesEl.querySelectorAll('.msg-wrap[data-role]')];
+          const myIdx = allWraps.indexOf(wrap);
+          for (let i = myIdx - 1; i >= 0; i--) {
+            if (allWraps[i].dataset.role === 'user') { retryMessage(allWraps[i].dataset.text); return; }
+          }
+        }
+      });
+      actions.appendChild(retryBtn);
+
+      wrap.appendChild(actions);
+      lucide.createIcons({ nodes: [actions] });
+    }
+
+    function retryMessage(text) {
+      if (sendBtn.dataset.sending === '1') return;
+      inputEl.value = text;
+      updateInput();
+      sendMessage();
+    }
+
+    async function appendAssistantAnimated(text) {
+      const wrap = document.createElement('div');
+      wrap.className = 'msg-wrap msg-assistant';
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+      wrap.appendChild(bubble);
+      messagesEl.appendChild(wrap);
+      scrollToBottom();
+
+      const wordEnds = [];
+      const wordRe = /\S+/g;
+      let wm;
+      while ((wm = wordRe.exec(text)) !== null) wordEnds.push(wm.index + wm[0].length);
+      if (wordEnds.length === 0) { bubble.innerHTML = marked.parse(text); return; }
+
+      const delay = Math.max(18, Math.min(40, Math.floor(2000 / wordEnds.length)));
+      let idx = 0;
+
+      function deepestLast(el) {
+        const skip = new Set(['PRE', 'HR', 'BR', 'IMG', 'TABLE', 'THEAD', 'TBODY']);
+        while (el.lastElementChild && !skip.has(el.lastElementChild.tagName)) el = el.lastElementChild;
+        return el;
+      }
+
+      await new Promise(resolve => {
+        const timer = setInterval(() => {
+          idx++;
+          bubble.innerHTML = marked.parse(text.slice(0, wordEnds[idx - 1]));
+          const cursor = document.createElement('span');
+          cursor.className = 'msg-cursor';
+          deepestLast(bubble).appendChild(cursor);
+          scrollToBottom();
+          if (idx >= wordEnds.length) {
+            clearInterval(timer);
+            bubble.innerHTML = marked.parse(text);
+            scrollToBottom();
+            resolve();
+          }
+        }, delay);
+      });
+      addMessageActions(wrap, text, 'assistant');
+    }
+
+    // Reload the CV iframe in-place if the modal is currently open
+    function refreshCVIfOpen() {
+      const cvUrlObj = new URL(window.CV_BASE_URL, window.location.origin);
+      if (window.currentConvId) cvUrlObj.searchParams.set('conv_id', window.currentConvId);
+      const perfMode = (typeof window.getCVPerfMode === 'function') ? window.getCVPerfMode() : 'fast';
+      cvUrlObj.searchParams.set('perf', perfMode === 'high' ? 'high' : 'fast');
+      // Force fresh iframe HTML/CSS after template updates.
+      cvUrlObj.searchParams.set('ts', Date.now().toString());
+      const CV_URL = cvUrlObj.toString();
+
+      if (chatMainEl && chatMainEl.classList.contains('with-cv-preview') && chatCvFrameEl) {
+        showChatCvLoading();
+        chatCvFrameEl.src = CV_URL;
+      }
+
+      const modal = document.getElementById('cvModal');
+      if (modal && modal.classList.contains('open')) {
+        if (typeof showCVLoading === 'function') showCVLoading();
+        document.getElementById('cvFrame').src = CV_URL;
+      }
+    }
+
+    function invalidateAtsSavedCvCache() {
+      try {
+        localStorage.setItem('ats:saved-cvs:version', String(Date.now()));
+      } catch (err) { }
+    }
+
+    async function checkHasCV() {
+      try {
+        const res = await fetch('/dashboard/chat/has_cv');
+        if (!res.ok) return;
+        const data = await res.json();
+        const previewBtn = document.getElementById('cv-preview-btn');
+        const splitIsOpen = Boolean(chatMainEl && chatMainEl.classList.contains('with-cv-preview'));
+        if (previewBtn) {
+          // Keep button visible while split is open to avoid abrupt UI jumps
+          // if has_cv briefly lags right after an agent update.
+          previewBtn.style.display = (data.has_cv || splitIsOpen) ? 'inline-flex' : 'none';
+        }
+
+        if (!data.has_cv) {
+          // Do not auto-close an already open split preview on transient has_cv misses.
+          if (!splitIsOpen) {
+            window.closeChatSplitPreview(true);
+          }
+          return;
+        }
+
+        if (!hasAttemptedCvPreviewRestore && isDesktopChatSplitEligible() && readPersistedCvPreviewOpen()) {
+          hasAttemptedCvPreviewRestore = true;
+          // Only open if not already open — calling openCV() when split is open would toggle it closed
+          if (!splitIsOpen && typeof openCV === 'function') openCV(null, { forceOpen: true });
+        }
+      } catch (err) { }
+    }
+
+    async function loadHistory() {
+      try {
+        const url = window.currentConvId
+          ? `/dashboard/chat/history?conv_id=${window.currentConvId}`
+          : '/dashboard/chat/history';
+        const res = await fetch(url);
+        if (res.status === 401) { window.location.href = '/login'; return; }
+        const skeleton = document.getElementById('chat-history-skeleton');
+        if (skeleton) skeleton.remove();
+        if (!res.ok) return;
+        const history = await res.json();
+        if (history.length === 0) {
+          appendMessage('assistant', "Hi! I'm your CV assistant. Tell me about your work experience, education, or projects and I'll help you build a great CV.");
+        } else {
+          history.forEach(m => appendMessage(m.role, m.content));
+        }
+      } catch (err) {
+        const skeleton = document.getElementById('chat-history-skeleton');
+        if (skeleton) skeleton.remove();
+        console.error('Failed to load history:', err);
+      }
+    }
+
+    async function consumeSseResponse(response, onEvent) {
+      if (!response.body) {
+        throw new Error('Streaming not supported in this browser response');
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      function drainFrames() {
+        // Normalize CRLF so both "\n\n" and "\r\n\r\n" frame separators work.
+        buffer = buffer.replace(/\r\n/g, '\n');
+        let boundary = buffer.indexOf('\n\n');
+
+        while (boundary !== -1) {
+          const frame = buffer.slice(0, boundary);
+          buffer = buffer.slice(boundary + 2);
+
+          const dataLines = frame
+            .split('\n')
+            .filter(line => line.startsWith('data:'))
+            .map(line => line.slice(5).trim())
+            .filter(Boolean);
+
+          if (dataLines.length) {
+            const payloadText = dataLines.join('\n');
+            try {
+              const payload = JSON.parse(payloadText);
+              onEvent(payload);
+            } catch {
+              // Ignore malformed chunks and continue processing stream.
+            }
+          }
+
+          boundary = buffer.indexOf('\n\n');
+        }
+      }
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) {
+          drainFrames();
+          break;
+        }
+
+        buffer += decoder.decode(value, { stream: true });
+        drainFrames();
+      }
+    }
+
+    async function sendMessage() {
+      const text = inputEl.value.trim();
+      if (!text) return;
+      const requestId = (window.crypto && typeof window.crypto.randomUUID === 'function')
+        ? window.crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+      const pendingConvId = window.currentConvId || null;
+
+      if (pendingConvId && typeof window.markChatActivity === 'function') {
+        window.markChatActivity(pendingConvId, requestId);
+      }
+
+      inputEl.value = '';
+      inputEl.style.height = 'auto';
+      sendBtn.dataset.sending = '1';
+      sendBtn.disabled = true;
+      sendBtn.innerHTML = '<i data-lucide="loader-circle" width="14" height="14" class="spin"></i>';
+      lucide.createIcons();
+
+      appendMessage('user', text);
+      appendThinking('Queued');
+
+      try {
+        const res = await fetch('/dashboard/chat/send_stream', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text, conv_id: window.currentConvId, request_id: requestId }),
+        });
+
+        if (res.status === 401) { window.location.href = '/login'; return; }
+
+        if (res.ok) {
+          let streamedReply = '';
+          let finalData = null;
+          let streamErrored = false;
+
+          await consumeSseResponse(res, (event) => {
+            if (!event || !event.type) return;
+
+            if (event.type === 'status') {
+              updateThinkingStatus(
+                event.message || 'Thinking',
+                event.phase || 'thinking',
+                event.tool_name || null
+              );
+              return;
+            }
+
+            if (event.type === 'content') {
+              streamedReply += (event.content || '');
+              return;
+            }
+
+            if (event.type === 'final') {
+              finalData = event;
+              return;
+            }
+
+            if (event.type === 'error') {
+              streamErrored = true;
+              removeThinking();
+              appendMessage('assistant', event.message || 'Sorry, something went wrong. Please try again.');
+            }
+          });
+
+          removeThinking();
+
+          if (streamErrored) {
+            return;
+          }
+
+          if (!finalData) {
+            appendMessage('assistant', 'Sorry, something went wrong. Please try again.');
+            return;
+          }
+
+          const finalReply = (streamedReply || finalData.reply || '').trim() || 'Done.';
+          await appendAssistantAnimated(finalReply);
+
+          if (finalData.conv_id && finalData.conv_id !== window.currentConvId) {
+            window.currentConvId = finalData.conv_id;
+            history.replaceState({ url: window.location.href }, '', `/dashboard/chat/${window.currentConvId}`);
+            if (finalData.is_new_conv && typeof addConvToSidebar === 'function') {
+              addConvToSidebar(window.currentConvId, 'New Chat');
+            }
+            syncChatTopbarTitle('New Chat');
+          }
+          if (finalData.conv_id && finalData.title && typeof updateSidebarConvTitle === 'function') {
+            updateSidebarConvTitle(finalData.conv_id, finalData.title);
+            syncChatTopbarTitle(finalData.title);
+          }
+          if (finalData.conv_id && finalData.title_pending && typeof updateSidebarConvTitle === 'function') {
+            pollConversationTitle(finalData.conv_id, 6, 900);
+          }
+          if (finalData.cv_updated) {
+            invalidateAtsSavedCvCache();
+            // When CV data is created/updated, auto-open the desktop split preview.
+            if (isDesktopChatSplitEligible() && typeof openCV === 'function') {
+              openCV(null, { forceOpen: true });
+            }
+          }
+          checkHasCV();
+          refreshCVIfOpen();
+        } else {
+          removeThinking();
+          appendMessage('assistant', 'Sorry, something went wrong. Please try again.');
+        }
+      } catch (err) {
+        removeThinking();
+        appendMessage('assistant', 'Network error. Please check your connection.');
+      } finally {
+        if (pendingConvId && typeof window.clearChatActivity === 'function') {
+          window.clearChatActivity(pendingConvId, requestId);
+        }
+        delete sendBtn.dataset.sending;
+        sendBtn.innerHTML = '<i data-lucide="arrow-up" width="16" height="16"></i>';
+        lucide.createIcons();
+        updateInput();
+        inputEl.focus();
+      }
+    }
+
+    async function pollConversationTitle(convId, attempts = 6, delayMs = 900) {
+      for (let i = 0; i < attempts; i++) {
+        try {
+          const res = await fetch(`/dashboard/chat/${convId}/meta`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.title && !['New Chat', 'CV Chat'].includes(data.title.trim())) {
+              updateSidebarConvTitle(convId, data.title);
+              syncChatTopbarTitle(data.title);
+              return;
+            }
+          }
+        } catch { }
+        await new Promise(resolve => setTimeout(resolve, delayMs));
+      }
+    }
+
+    sendBtn.addEventListener('click', sendMessage);
+
+    inputEl.addEventListener('keydown', function (e) {
+      const isMobile = window.innerWidth <= 640;
+      if (e.key === 'Enter' && !e.shiftKey && !isMobile) { e.preventDefault(); sendMessage(); }
+    });
+
+    const charCountEl = document.getElementById('chat-char-count');
+    const MAX_CHARS = 5000;
+
+    function updateInput() {
+      const len = inputEl.value.length;
+      charCountEl.textContent = len + ' / ' + MAX_CHARS;
+      charCountEl.classList.toggle('chat-char-count--warn', len > MAX_CHARS * 0.9);
+      sendBtn.disabled = len === 0 || sendBtn.dataset.sending === '1';
+      inputEl.style.height = 'auto';
+      inputEl.style.height = Math.min(inputEl.scrollHeight, 160) + 'px';
+    }
+
+    inputEl.addEventListener('input', updateInput);
+
+    loadHistory();
+    checkHasCV();
+    syncChatTopbarTitle();
+    inputEl.focus();
+
+    // Scroll-to-bottom button
+    const scrollBtn = document.getElementById('scroll-to-bottom-btn');
+    function updateScrollBtn() {
+      const atBottom = messagesEl.scrollHeight - messagesEl.scrollTop - messagesEl.clientHeight < 80;
+      scrollBtn.classList.toggle('visible', !atBottom);
+    }
+    messagesEl.addEventListener('scroll', updateScrollBtn, { passive: true });
+    scrollBtn.addEventListener('click', () => scrollToBottom(true));
+  })();
+</script>
+{% endblock %}

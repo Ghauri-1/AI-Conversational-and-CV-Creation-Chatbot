@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{FULL_NAME}} – CV</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  {{FONT_LINK_HTML}}
+  <link rel="stylesheet" href="../static/cv_template.css" />
+</head>
+
+<body>
+  <div class="page">
+
+    <!-- ── Header ────────────────────────────────────────────────────── -->
+    <div class="header">
+      <h1>{{FULL_NAME}}</h1>
+      <p class="address-line" {{STYLE_LOCATION}}>{{LOCATION}}</p>
+    </div>
+
+    <!-- ── Contact bar ──────────────────────────────────────────────── -->
+    <div class="contact-bar">
+      <span class="item" {{STYLE_PHONE}}>Mobile: {{PHONE}}</span>
+      <span class="item" {{STYLE_EMAIL}}>Email: {{EMAIL}}</span>
+      <span class="item" {{STYLE_LINKEDIN}}>LinkedIn / Profile: {{LINKEDIN}}</span>
+      <span class="item" {{STYLE_NATIONALITY}}>
+        Nationality: {{NATIONALITY}}
+      </span>
+    </div>
+
+    <!-- ── Personal Profile / Career Objective ──────────────────────── -->
+    <div class="section" {{STYLE_ABOUT}}>
+      <p class="section-title">Personal Profile</p>
+      <hr class="section-divider-inline" />
+      <p class="about-text">{{PROFILE_SUMMARY}}</p>
+    </div>
+
+    <!-- ── Education and Qualifications ─────────────────────────────── -->
+    <div class="section" {{STYLE_EDU}}>
+      <p class="section-title">Education and Qualifications</p>
+      <hr class="section-divider-inline" />
+      {{EDU_ENTRIES_HTML}}
+    </div>
+
+    <!-- ── Employment History ────────────────────────────────────────── -->
+    <div class="section" {{STYLE_EXP}}>
+      <p class="section-title">Employment History</p>
+      <hr class="section-divider-inline" />
+      {{EXP_ENTRIES_HTML}}
+    </div>
+
+    <!-- ── Voluntary Work Experience ─────────────────────────────────── -->
+    <div class="section" {{STYLE_VOL}}>
+      <p class="section-title">Voluntary Work Experience</p>
+      <hr class="section-divider-inline" />
+      {{VOL_ENTRIES_HTML}}
+    </div>
+
+    <!-- ── Projects ──────────────────────────────────────────────────── -->
+    <div class="section" {{STYLE_PROJ}}>
+      <p class="section-title">Projects</p>
+      <hr class="section-divider-inline" />
+      {{PROJ_ENTRIES_HTML}}
+    </div>
+
+    <!-- ── IT / Computing and Technical Skills ──────────────────────── -->
+    <div class="section" {{STYLE_SKILLS}}>
+      <p class="section-title">IT / Computing and Technical Skills</p>
+      <hr class="section-divider-inline" />
+      {{SKILLS_HTML}}
+    </div>
+
+    <!-- ── Certifications ───────────────────────────────────────────── -->
+    <div class="section" {{STYLE_CERTS}}>
+      <p class="section-title">Certifications</p>
+      <hr class="section-divider-inline" />
+      {{CERTS_HTML}}
+    </div>
+
+    <!-- ── Additional / Key Transferable Skills ─────────────────────── -->
+    <div class="section" {{STYLE_TRANSFERABLE}}>
+      <p class="section-title">Additional / Key Transferable Skills</p>
+      <hr class="section-divider-inline" />
+      {{TRANSFERABLE_HTML}}
+    </div>
+
+    <!-- ── Activities and Interests ─────────────────────────────────── -->
+    <div class="section" {{STYLE_ACT}}>
+      <p class="section-title">Activities and Interests</p>
+      <hr class="section-divider-inline" />
+
+      <div {{STYLE_POSITIONS}}>
+        <p class="act-subsection-title">Positions of Responsibility</p>
+        {{POSITIONS_HTML}}
+      </div>
+
+      <div {{STYLE_VOLUNTEERING}}>
+        <p class="act-subsection-title">Volunteering</p>
+        {{VOLUNTEERING_HTML}}
+      </div>
+
+      <div {{STYLE_INTERESTS}}>
+        <p class="act-subsection-title">Leisure Interests</p>
+        {{INTERESTS_HTML}}
+      </div>
+
+    </div>
+
+    <!-- ── Achievements and Awards ──────────────────────────────────── -->
+    <div class="section" {{STYLE_ACHIEVEMENTS}}>
+      <p class="section-title">Achievements and Awards</p>
+      <hr class="section-divider-inline" />
+      {{ACHIEVEMENTS_HTML}}
+    </div>
+
+    <!-- ── Languages ────────────────────────────────────────────────── -->
+    <div class="section" {{STYLE_LANGUAGES}}>
+      <p class="section-title">Languages</p>
+      <hr class="section-divider-inline" />
+      {{LANGUAGES_HTML}}
+    </div>
+
+    <!-- ── Referees ──────────────────────────────────────────────────── -->
+    <div class="section" {{STYLE_REFS}}>
+      <p class="section-title">Referees</p>
+      <hr class="section-divider-inline" />
+      {{REFS_HTML}}
+    </div>
+
+  </div>
+</body>
+
+</html>

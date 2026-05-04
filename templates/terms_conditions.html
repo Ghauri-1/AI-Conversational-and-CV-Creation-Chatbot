@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms &amp; Conditions – AI Career Assistant</title>
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
+    <style>
+        .legal-page {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem 4rem;
+        }
+
+        .legal-page h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .legal-page .last-updated {
+            color: var(--text-muted, #6b7280);
+            font-size: 0.875rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .legal-page h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin: 2rem 0 0.75rem;
+        }
+
+        .legal-page p,
+        .legal-page li {
+            line-height: 1.75;
+            color: var(--text-secondary, #374151);
+        }
+
+        .legal-page ul {
+            padding-left: 1.5rem;
+            margin: 0.5rem 0;
+        }
+
+        .legal-page ul li {
+            margin-bottom: 0.35rem;
+        }
+
+        .legal-back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.875rem;
+            color: var(--accent, #6366f1);
+            text-decoration: none;
+            margin-bottom: 2rem;
+        }
+
+        .legal-back-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+
+<body>
+    <div class="landing">
+        <nav class="landing-nav">
+            <div class="nav-brand">
+                <i data-lucide="zap" width="18" height="18" class="nav-logo"></i>
+                AI Career Assistant
+            </div>
+            <div class="nav-links">
+                <a href="{{ url_for('auth.login') }}" class="nav-link">Sign in</a>
+                <a href="{{ url_for('auth.reg') }}" class="btn-primary small">Get Started</a>
+            </div>
+        </nav>
+
+        <div class="legal-page">
+            <a href="{{ url_for('home') }}" class="legal-back-link">
+                <i data-lucide="arrow-left" width="14" height="14"></i> Back to home
+            </a>
+
+            <h1>Terms &amp; Conditions</h1>
+            <p class="last-updated">Last updated: April 25, 2026</p>
+
+            <p>
+                Please read these Terms &amp; Conditions ("Terms") carefully before using AI Career Assistant
+                (the "Service"). By creating an account or using the Service you agree to be bound by these Terms.
+            </p>
+
+            <h2>1. Use of the Service</h2>
+            <p>
+                You must be at least 16 years old to use the Service. You agree to provide accurate information
+                when creating your account and to keep your login credentials confidential.
+            </p>
+
+            <h2>2. Acceptable Use</h2>
+            <p>You agree not to:</p>
+            <ul>
+                <li>Use the Service for any unlawful purpose or in violation of any regulations.</li>
+                <li>Upload content that is harmful, offensive, or infringes third-party intellectual property rights.
+                </li>
+                <li>Attempt to reverse-engineer, scrape, or interfere with the Service's infrastructure.</li>
+                <li>Misrepresent your identity or create accounts on behalf of others without their consent.</li>
+            </ul>
+
+            <h2>3. Your Content</h2>
+            <p>
+                You retain ownership of the career information and CV content you provide. By using the Service
+                you grant us a limited licence to process that content solely to deliver the features you request
+                (CV generation, ATS analysis, etc.).
+            </p>
+
+            <h2>4. AI-Generated Content</h2>
+            <p>
+                The Service uses AI models to assist with CV drafting and analysis. AI-generated suggestions are
+                provided for informational purposes only. We do not guarantee that any CV or analysis will result
+                in employment outcomes. You are responsible for reviewing and verifying all content before use.
+            </p>
+
+            <h2>5. Intellectual Property</h2>
+            <p>
+                All software, design, and branding of the Service are owned by us or our licensors. Nothing in
+                these Terms transfers ownership of our intellectual property to you.
+            </p>
+
+            <h2>6. Limitation of Liability</h2>
+            <p>
+                To the maximum extent permitted by law, we are not liable for any indirect, incidental, or
+                consequential damages arising from your use of the Service. The Service is provided "as is"
+                without warranties of any kind.
+            </p>
+
+            <h2>7. Termination</h2>
+            <p>
+                We reserve the right to suspend or terminate your access if you violate these Terms. You may
+                delete your account at any time.
+            </p>
+
+            <h2>8. Changes to These Terms</h2>
+            <p>
+                We may update these Terms from time to time. We will notify you of significant changes.
+                Continued use after changes take effect constitutes acceptance.
+            </p>
+
+            <h2>9. Governing Law</h2>
+            <p>
+                These Terms are governed by applicable law. Any disputes shall be resolved through the
+                competent courts of the relevant jurisdiction.
+            </p>
+
+            <h2>10. Contact</h2>
+            <p>
+                Questions about these Terms? Contact us via the support channel listed on our website.
+            </p>
+        </div>
+    </div>
+    <script>lucide.createIcons();</script>
+</body>
+
+</html>

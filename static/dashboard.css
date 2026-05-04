@@ -1,0 +1,196 @@
+/* ================================================================
+   DASHBOARD STYLES
+   ================================================================ */
+
+/* Top header bar (legacy, kept for reference) */
+.dash-header {
+    background: white;
+    border-bottom: 1px solid #dddfe2;
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    flex-shrink: 0;
+}
+
+.dash-header h1 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #1a1a1a;
+    text-align: left;
+    margin: 0;
+}
+
+.dash-header .error-msg {
+    margin: 0;
+    padding: 8px 16px;
+    font-size: 13px;
+}
+
+.logout-btn {
+    padding: 8px 20px;
+    background: #f0f2f5;
+    color: #444;
+    border: 1px solid #dddfe2;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: all 0.2s;
+}
+
+.logout-btn:hover {
+    background: #e4e6ea;
+    text-decoration: none;
+    color: #1a1a1a;
+}
+
+/* Main content area */
+.dash-body {
+    flex: 1;
+    padding: 48px 32px;
+    max-width: 1100px;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.dash-greeting {
+    margin-bottom: 36px;
+}
+
+.dash-greeting h2 {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #1a1a1a;
+    margin-bottom: 6px;
+}
+
+.dash-greeting p {
+    font-size: 1rem;
+    color: #606770;
+    text-align: left;
+    margin: 0;
+}
+
+/* Cards grid */
+.dash-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.card {
+    background: white;
+    border-radius: 14px;
+    border: 1px solid #e4e6ea;
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: box-shadow 0.2s, transform 0.2s;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.card:hover {
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
+    transform: translateY(-2px);
+}
+
+.card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+}
+
+.card-icon svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+}
+
+.card-icon.blue {
+    background: #e7f0fd;
+}
+
+.card-icon.green {
+    background: #e6f9f2;
+}
+
+.card-icon.orange {
+    background: #fff3e0;
+}
+
+.card h2 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: #1a1a1a;
+    margin: 0;
+}
+
+.card p {
+    font-size: 0.875rem;
+    color: #606770;
+    text-align: left;
+    margin: 0;
+    line-height: 1.5;
+    flex: 1;
+}
+
+.card .card-meta {
+    margin-top: 3px;
+    font-size: 0.76rem;
+    color: #7f8792;
+    line-height: 1.35;
+    flex: 0;
+}
+
+.card-btn {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 10px 20px;
+    background: #1877f2;
+    color: white;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.card-btn:hover {
+    background: #166fe5;
+    text-decoration: none;
+    color: white;
+}
+
+.card-btn.disabled {
+    background: #e4e6ea;
+    color: #90949c;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* ── Card button loading state ──────────────────────────────────── */
+.card-btn.loading {
+    background: #e4e6ea;
+    color: #6b7280;
+    cursor: not-allowed;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    box-sizing: border-box;
+}
+
+.card.is-loading {
+    pointer-events: none;
+    opacity: 0.7;
+}

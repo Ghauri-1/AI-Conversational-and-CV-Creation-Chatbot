@@ -1,0 +1,586 @@
+/* ================================================================
+   MOBILE RESPONSIVENESS
+   ================================================================ */
+
+/* ── Hamburger button (hidden on desktop) ── */
+.hamburger-btn {
+    display: none;
+    width: 36px;
+    height: 36px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    padding: 6px;
+    align-items: center;
+    justify-content: center;
+    color: #1a1a1a;
+    flex-shrink: 0;
+    border-radius: 8px;
+    transition: background 0.15s;
+}
+
+.hamburger-btn:hover {
+    background: #f0f2f5;
+}
+
+/* ── Sidebar backdrop overlay (mobile only) ── */
+.sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 997;
+    backdrop-filter: blur(2px);
+}
+
+.sidebar-backdrop.visible {
+    display: block;
+}
+
+/* ── Sidebar close button (mobile only) ── */
+.sidebar-mobile-close {
+    display: none;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: none;
+    cursor: pointer;
+    border-radius: 8px;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    transition: background 0.15s;
+    flex-shrink: 0;
+}
+
+.sidebar-mobile-close:hover {
+    background: rgba(0, 0, 0, 0.07);
+    color: #1a1a1a;
+}
+
+/* ================================================================
+   TABLET  ≤ 900px
+   ================================================================ */
+@media (max-width: 900px) {
+
+    /* Sidebar becomes a fixed overlay drawer */
+    .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        height: 100vh;
+        height: 100dvh;
+        z-index: 998;
+        transform: translateX(-100%);
+        transition: transform 0.28s ease;
+        box-shadow: 4px 0 20px rgba(0, 0, 0, 0.12);
+        overflow-y: auto;
+    }
+
+    .sidebar.mobile-open {
+        transform: translateX(0);
+    }
+
+    /* Show close X inside sidebar top */
+    .sidebar-mobile-close {
+        display: flex;
+    }
+
+    /* Brand row + New Chat button stacked */
+    .sidebar-top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 0;
+    }
+
+    .sidebar-brand {
+        flex: 1;
+        padding-bottom: 0;
+    }
+
+    /* Hamburger button becomes visible */
+    .hamburger-btn {
+        display: flex;
+    }
+
+    /* Chat topbar: left-align hamburger */
+    .chat-topbar {
+        gap: 10px;
+    }
+
+    .chat-topbar-left {
+        gap: 8px;
+    }
+
+    /* Chat main fills full width when sidebar is a fixed overlay */
+    .chat-main {
+        width: 100%;
+    }
+
+    /* Always show rename/delete actions on touch devices (no hover) */
+    .sidebar-conv-actions {
+        display: flex;
+        opacity: 0.45;
+    }
+
+    .sidebar-conv-wrap:active .sidebar-conv-actions,
+    .sidebar-conv-wrap.active .sidebar-conv-actions {
+        opacity: 1;
+    }
+
+    .sidebar-conv-action-btn {
+        width: 30px;
+        height: 30px;
+    }
+
+    /* Show dashboard mobile header */
+    .dash-mobile-header {
+        display: flex;
+    }
+
+    .dash-mobile-title {
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .dash-main {
+        padding: 24px 18px;
+    }
+
+    .dash-welcome {
+        margin-bottom: 26px;
+    }
+
+    .dash-welcome h1 {
+        font-size: 1.55rem;
+        line-height: 1.25;
+    }
+
+    .dash-main .dash-cards {
+        max-width: 100%;
+        gap: 14px;
+    }
+
+    /* Dashboard cards: 2 columns on tablet */
+    .dash-cards,
+    .dash-main .dash-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    /* Landing features: 2 columns on tablet */
+    .landing-features {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 0 24px 48px;
+    }
+
+    /* Landing nav shrink */
+    .landing-nav {
+        padding: 0 24px;
+    }
+
+    /* Tighter hero */
+    .landing-hero {
+        padding: 60px 20px 40px;
+    }
+
+    .landing-hero h1 {
+        font-size: 2.5rem;
+    }
+
+    /* Message bubbles a bit wider */
+    .msg-wrap {
+        max-width: 84%;
+    }
+}
+
+/* ================================================================
+   MOBILE  ≤ 640px
+   ================================================================ */
+@media (max-width: 640px) {
+
+    /* Auth / login / register pages */
+    body {
+        padding: 0;
+    }
+
+    .container {
+        max-width: 100%;
+        border-radius: 0;
+        box-shadow: none;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .inner {
+        padding: 24px 16px;
+        flex: 1;
+    }
+
+    .container h1 {
+        font-size: 1.3rem;
+    }
+
+    /* Prevent iOS zoom on input focus */
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    .profile-form-input {
+        font-size: 16px;
+    }
+
+    /* ── Dashboard / chat layout ── */
+    .dashboard {
+        height: 100vh;
+        height: 100dvh;
+    }
+
+    .dash-main {
+        padding: 20px 14px;
+    }
+
+    .dash-welcome {
+        margin-bottom: 24px;
+    }
+
+    .dash-welcome h1 {
+        font-size: 1.35rem;
+        margin-bottom: 4px;
+    }
+
+    .dash-welcome p {
+        font-size: 0.875rem;
+    }
+
+    /* Single column cards */
+    .dash-cards,
+    .dash-main .dash-cards {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .card {
+        padding: 18px 16px;
+    }
+
+    .card-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .card h2 {
+        font-size: 0.95rem;
+    }
+
+    .card p {
+        font-size: 0.82rem;
+    }
+
+    .card-btn {
+        width: 100%;
+        padding: 9px 14px;
+        font-size: 0.85rem;
+    }
+
+    /* ── Chat topbar ── */
+    .chat-topbar {
+        padding: 10px 12px;
+        gap: 8px;
+    }
+
+    .chat-topbar-title {
+        font-size: 0.88rem;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .chat-topbar-left {
+        min-width: 0;
+    }
+
+    .chat-topbar-right {
+        gap: 6px;
+    }
+
+    .topbar-cv-btn {
+        padding: 5px 8px;
+        font-size: 0.78rem;
+        gap: 4px;
+    }
+
+    /* ── Messages ── */
+    .chat-messages {
+        padding: 14px 10px 10px;
+        gap: 12px;
+    }
+
+    .msg-wrap {
+        max-width: 92%;
+    }
+
+    .msg-bubble {
+        padding: 9px 12px;
+        font-size: 0.88rem;
+    }
+
+    /* ── Input bar ── */
+    .chat-input-bar {
+        padding: 8px 10px 12px;
+    }
+
+    .chat-input-wrap {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        padding: 0 8px 0 4px;
+        border-radius: 24px;
+        gap: 6px;
+    }
+
+    .chat-textarea {
+        flex: 1;
+        padding: 10px 8px;
+        font-size: 16px;
+        max-height: 44px;
+        min-height: 44px;
+        overflow: hidden;
+    }
+
+    .chat-input-footer {
+        display: none;
+    }
+
+    /* Show send button inline */
+    .chat-send-btn {
+        position: static;
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+    }
+
+    /* ── Landing page ── */
+    .landing-nav {
+        padding: 0 14px;
+        height: 56px;
+    }
+
+    .nav-brand {
+        font-size: 0.9rem;
+    }
+
+    .nav-links {
+        gap: 4px;
+    }
+
+    .nav-link {
+        font-size: 0.8rem;
+        padding: 6px 8px;
+    }
+
+    .landing-hero {
+        padding: 40px 16px 28px;
+    }
+
+    .landing-hero h1 {
+        font-size: 1.85rem;
+        letter-spacing: -0.5px;
+        margin-bottom: 16px;
+    }
+
+    .landing-hero p {
+        font-size: 0.95rem;
+        margin-bottom: 28px;
+    }
+
+    .landing-btns {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+        padding: 12px 20px;
+        font-size: 0.9rem;
+        text-align: center;
+    }
+
+    .landing-features {
+        grid-template-columns: 1fr;
+        padding: 0 14px 40px;
+        gap: 12px;
+    }
+
+    .feature-card {
+        padding: 20px 16px;
+    }
+
+    /* ── CV modal: full-screen on mobile so iframe content has max space ── */
+    .cv-modal-overlay {
+        align-items: flex-end;
+        padding: 0;
+    }
+
+    .cv-modal {
+        width: 100vw;
+        height: 100dvh;
+        max-width: none;
+        border-radius: 0;
+    }
+
+    .cv-modal-overlay {
+        align-items: stretch;
+        padding: 0;
+    }
+
+    .cv-modal-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        padding: 10px 14px 8px;
+    }
+
+    .cv-modal-title {
+        font-size: 0.88rem;
+    }
+
+    .cv-modal-actions {
+        justify-content: flex-end;
+        gap: 7px;
+    }
+
+    .cv-quality-label {
+        display: none;
+    }
+
+    .cv-download-btn {
+        padding: 6px 10px;
+        font-size: 0.8rem;
+    }
+
+    .cv-download-btn-label {
+        display: none;
+    }
+
+    .cv-close-btn {
+        width: 28px;
+        height: 28px;
+    }
+
+    /* overflow: hidden prevents horizontal scroll from the scaled iframe's layout footprint.
+       The iframe handles vertical scroll internally for long CVs. */
+    .cv-modal-body {
+        overflow: hidden;
+    }
+
+    .profile-modal {
+        width: 96vw;
+        max-width: none;
+        max-height: 86vh;
+    }
+
+    .profile-modal-header {
+        padding: 12px 14px;
+    }
+
+    .profile-modal-title {
+        font-size: 0.88rem;
+    }
+
+    .profile-modal-body {
+        padding: 16px 14px 8px;
+    }
+
+    .profile-modal-footer {
+        padding: 10px 14px;
+    }
+
+    .profile-save-btn {
+        padding: 7px 14px;
+        font-size: 0.82rem;
+    }
+
+    /* ── Delete modal ── */
+    .delete-modal {
+        width: 92vw;
+        padding: 22px 18px 16px;
+    }
+
+    .delete-modal-title {
+        font-size: 0.95rem;
+    }
+
+    .delete-modal-body {
+        font-size: 0.82rem;
+        margin-bottom: 18px;
+    }
+
+    .delete-modal-cancel,
+    .delete-modal-confirm {
+        font-size: 0.82rem;
+        padding: 8px 0;
+    }
+
+    /* ── Scroll-to-bottom ── */
+    .scroll-to-bottom-btn {
+        width: 32px;
+        height: 32px;
+        bottom: 10px;
+    }
+}
+
+/* ================================================================
+   EXTRA-SMALL  ≤ 400px
+   ================================================================ */
+@media (max-width: 400px) {
+    .dash-main {
+        padding: 16px 10px;
+    }
+
+    .dash-welcome h1 {
+        font-size: 1.2rem;
+    }
+
+    .card {
+        padding: 14px 12px;
+    }
+
+    .landing-hero h1 {
+        font-size: 1.55rem;
+    }
+
+    .nav-links a:not(.btn-primary) {
+        display: none;
+    }
+
+    .chat-topbar-right .chat-topbar-user {
+        display: none;
+    }
+
+    .msg-wrap {
+        max-width: 96%;
+    }
+
+    .chat-char-count {
+        display: none;
+    }
+
+    .chat-input-wrap {
+        padding: 0 6px;
+        gap: 4px;
+    }
+
+    .chat-textarea {
+        padding: 8px 6px;
+    }
+
+    .chat-send-btn {
+        width: 30px;
+        height: 30px;
+    }
+}

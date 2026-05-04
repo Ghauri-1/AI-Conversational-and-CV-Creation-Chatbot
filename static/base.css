@@ -1,0 +1,198 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', system-ui, Arial, sans-serif;
+    background: #f0f2f5;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 420px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+.inner {
+    padding: 32px 28px;
+}
+
+.container h1 {
+    font-size: 1.45rem;
+    text-align: center;
+    margin-bottom: 6px;
+    color: #1a1a1a;
+}
+
+.container p {
+    text-align: center;
+    color: #606770;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+}
+
+label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: 500;
+    color: #333;
+    font-size: 0.85rem;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+    width: 100%;
+    padding: 10px 13px;
+    margin-bottom: 14px;
+    border: 1px solid #dddfe2;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    background: #f5f6f7;
+    transition: all 0.2s;
+}
+
+input:focus {
+    outline: none;
+    border-color: #1877f2;
+    background: white;
+    box-shadow: 0 0 0 2px rgba(24, 119, 242, 0.2);
+}
+
+.registerbtn,
+input[type="submit"] {
+    width: 100%;
+    padding: 10px;
+    background: #1877f2;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.registerbtn:hover,
+input[type="submit"]:hover {
+    background: #166fe5;
+}
+
+.signin {
+    background: #f5f6f7;
+    padding: 14px;
+    text-align: center;
+    border-top: 1px solid #dddfe2;
+    font-size: 0.875rem;
+}
+
+a {
+    color: #1877f2;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* Auth divider ("or" separator on login) */
+.auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 16px;
+    color: #aaa;
+    font-size: 0.85rem;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #dddfe2;
+}
+
+/* OAuth button (Google etc.) */
+.btn-oauth {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    padding: 11px 16px;
+    background: white;
+    color: #3c4043;
+    border: 1px solid #dddfe2;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background 0.2s, box-shadow 0.2s;
+    margin-bottom: 4px;
+}
+
+.btn-oauth:hover {
+    background: #f8f9fb;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.1);
+    text-decoration: none;
+    color: #3c4043;
+}
+
+/* Small terms note on register */
+.terms-note {
+    font-size: 0.8rem;
+    color: #888;
+    margin: 4px 0 16px;
+    text-align: left;
+}
+
+.terms-note a {
+    font-weight: 400;
+}
+
+.error-msg {
+    background: #ffe0e0;
+    color: #d32f2f;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    margin-bottom: 16px;
+}
+
+.home_basic {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+/* Branding bar on login / register */
+.auth-brand-bar {
+    padding: 16px 20px;
+    border-bottom: 1px solid #f0f2f5;
+}
+
+.auth-brand-bar .nav-brand {
+    text-decoration: none;
+    color: #1a1a1a;
+}
+
+.auth-brand-bar .nav-brand:hover {
+    text-decoration: none;
+    color: #1877f2;
+}
+

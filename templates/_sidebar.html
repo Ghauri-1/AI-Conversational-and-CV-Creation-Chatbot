@@ -1,0 +1,114 @@
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-top">
+        <div class="sidebar-brand"><i data-lucide="zap" width="16" height="16"></i> AI Career Assistant</div>
+        <button class="sidebar-mobile-close" id="sidebar-mobile-close" onclick="closeMobileSidebar()"
+            title="Close menu">
+            <i data-lucide="x" width="16" height="16"></i>
+        </button>
+        <button class="sidebar-new-chat-btn" id="sidebar-new-chat-btn" onclick="startNewChat()" title="Start new chat">
+            <i data-lucide="plus" width="15" height="15"></i>
+            <span class="btn-label">New Chat</span>
+        </button>
+    </div>
+
+    <nav class="sidebar-nav">
+        <a href="{{ url_for('auth.dashboard') }}" data-page="dashboard"
+            class="sidebar-nav-item{% if active_page == 'dashboard' %} active{% endif %}">
+            <i data-lucide="layout-dashboard" width="16" height="16" class="snav-icon"></i> Dashboard
+        </a>
+        <a href="javascript:void(0)" onclick="openCV()"
+            class="sidebar-nav-item{% if active_page == 'cv' %} active{% endif %}">
+            <i data-lucide="file-text" width="16" height="16" class="snav-icon"></i>
+            <span class="sidebar-nav-text-wrap">
+                <span id="latest-cv-main-label-sidebar">Latest CV</span>
+                <span id="latest-cv-source-sidebar" class="sidebar-nav-subtext">
+                    {% if conversations and conversations|length > 0 %}
+                    From: {{ (conversations[0].title or 'Untitled chat')[:26] }}{% if (conversations[0].title or
+                    '')|length > 26 %}...{% endif %}
+                    {% else %}
+                    No CV yet
+                    {% endif %}
+                </span>
+            </span>
+        </a>
+        <a href="{{ url_for('auth.ats_analyzer') }}" data-page="ats"
+            class="sidebar-nav-item{% if active_page == 'ats' %} active{% endif %}">
+            <i data-lucide="target" width="16" height="16" class="snav-icon"></i> ATS Analyzer
+        </a>
+    </nav>
+
+    <div class="sidebar-recents">
+        <div class="sidebar-section-label">Recent Chats</div>
+        {% if conversations %}
+        {% for conv in conversations %}
+        <div class="sidebar-conv-wrap{% if active_conv_id and active_conv_id == conv.id|string %} active{% endif %}"
+            data-conv-id="{{ conv.id }}">
+            <a href="{{ url_for('chat.chat', conv_id=conv.id) }}" class="sidebar-conv-item"
+                title="{{ conv.title or 'Untitled chat' }}">
+                {{ (conv.title or 'Untitled chat')[:34] }}{% if (conv.title or '')|length > 34 %}...{% endif %}
+            </a>
+            <div class="sidebar-conv-actions">
+                <button class="sidebar-conv-action-btn" title="Rename" onclick="startRename(event, '{{ conv.id }}')">
+                    <i data-lucide="pencil" width="11" height="11"></i>
+                </button>
+                <button class="sidebar-conv-action-btn sidebar-conv-delete-btn" title="Delete"
+                    onclick="deleteConv(event, '{{ conv.id }}')">
+                    <i data-lucide="trash-2" width="11" height="11"></i>
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <div class="sidebar-empty" id="sidebar-no-convs">No conversations yet</div>
+        {% endif %}
+    </div>
+
+    <div class="sidebar-footer">
+        <!-- User popover trigger -->
+        {% set _display_name = (current_user.name or current_user.username) %}
+        {% set _first_name = _display_name.split()[0] if _display_name else current_user.username %}
+        {% set _avatar_char = _display_name[0].upper() %}
+        <button class="sidebar-profile-btn" id="sidebar-profile-trigger" onclick="toggleUserMenu(event)"
+            aria-expanded="false" aria-haspopup="true" title="{{ _display_name }} · {{ current_user.email }}">
+            <div class="sidebar-avatar">{{ _avatar_char }}</div>
+            <div class="sidebar-user-info">
+                <span class="sidebar-username" title="{{ _display_name }}">{{ _first_name }}</span>
+                <span class="sidebar-user-email" title="{{ current_user.email }}">{{ current_user.email }}</span>
+            </div>
+            <i data-lucide="chevron-up" width="14" height="14" class="sidebar-chevron"></i>
+        </button>
+
+        <!-- Upward popover menu -->
+        <div class="sidebar-user-menu" id="sidebar-user-menu" role="menu">
+            <div class="sidebar-user-menu-header">
+                <div class="sidebar-menu-avatar">{{ _avatar_char }}</div>
+                <div class="sidebar-menu-user-info">
+                    <span class="sidebar-menu-username" title="{{ _display_name }}">{{ _display_name }}</span>
+                    <span class="sidebar-menu-email" title="{{ current_user.email }}">{{ current_user.email }}</span>
+                </div>
+            </div>
+            <div class="sidebar-user-menu-divider"></div>
+            <button class="sidebar-menu-item" onclick="openEditProfile()" role="menuitem">
+                <i data-lucide="user-pen" width="15" height="15"></i>
+                <span>Edit Profile</span>
+            </button>
+            <button class="sidebar-menu-item" onclick="openThemeToggle()" role="menuitem">
+                <i data-lucide="settings-2" width="15" height="15"></i>
+                <span>Settings</span>
+                <span class="sidebar-menu-soon">Soon</span>
+            </button>
+            <div class="sidebar-user-menu-divider"></div>
+            <a href="{{ url_for('auth.logout') }}" class="sidebar-menu-item sidebar-menu-item--danger" role="menuitem">
+                <i data-lucide="log-out" width="15" height="15"></i>
+                <span>Sign out</span>
+            </a>
+        </div>
+    </div>
+</aside>
+
+<div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeMobileSidebar()"></div>
+
+{% include 'partials/modals/_delete_chat.html' %}
+{% include 'partials/modals/_profile_edit.html' %}
+
+{% include 'partials/_sidebar_scripts.html' %}

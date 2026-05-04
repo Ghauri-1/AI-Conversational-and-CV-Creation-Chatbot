@@ -1,0 +1,20 @@
+<!-- Delete Chat Confirmation Modal -->
+<div class="delete-modal-overlay" id="deleteModal" onclick="closeDeleteModal()">
+    <div class="delete-modal" onclick="event.stopPropagation()" role="dialog" aria-modal="true"
+        aria-labelledby="delete-modal-title">
+        <div class="delete-modal-icon">
+            <i data-lucide="trash-2" width="22" height="22"></i>
+        </div>
+        <h3 class="delete-modal-title" id="delete-modal-title">Delete Chat?</h3>
+        <p class="delete-modal-body">
+            This will permanently delete <strong id="delete-modal-conv-name"></strong> and all its messages.
+            This action cannot be undone.
+        </p>
+        <div class="delete-modal-actions">
+            <button class="delete-modal-cancel" onclick="closeDeleteModal()">Cancel</button>
+            <button class="delete-modal-confirm" id="delete-modal-confirm-btn" onclick="confirmDelete()">
+                <i data-lucide="trash-2" width="14" height="14"></i> Delete
+            </button>
+        </div>
+    </div>
+</div>
