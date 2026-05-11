@@ -75,7 +75,7 @@ def _friendly_success_status(tool_name: str, args: dict, result_str: str) -> str
     return f"{verb} {section.lower()} details"
 
 
-MODEL = os.environ.get("NVIDIA_MODEL", "qwen/qwen3-next-80b-a3b-instruct")
+MODEL = os.environ.get("NVIDIA_MODEL", "gpt-4o-mini")
 HISTORY_LIMIT = int(os.environ.get("AGENT_HISTORY_LIMIT", "10"))
 USE_NATIVE_TOOLS = os.environ.get("AGENT_USE_NATIVE_TOOLS", "true").lower() != "false"
 
@@ -1454,6 +1454,7 @@ def run_agent(
                 _emit_status_hook(status_hook, "finalizing", _STATUS_FINALIZING, None)
                 save_message(conv, "assistant", reply)
                 return reply, cv_updated
+
 
     except BadRequestError as e:
         if "tool" in str(e).lower() or "function" in str(e).lower():
